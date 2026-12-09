@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from airstrings.filters import OneEuro, PointFilter2D
-from airstrings.postures import EPS, finger_extension, hand_size, metric_mode
+from airstrings.postures import EPS, PostureDetector, finger_extension, hand_size, metric_mode
 
 PALM_LANDMARKS = [0, 5, 9, 13, 17]
 
@@ -99,6 +99,7 @@ class HandInput:
         self._tracks: list[_Track] = []
         self._next_id = 1
         self._pinch = PinchDetector(config)
+        self._posture = PostureDetector(config)
 
     def update(self, raw: list[RawHand], t: float) -> list[HandState]:
         c = self.config
@@ -121,13 +122,16 @@ class HandInput:
         for tr in self._tracks:
             if t - tr.last_seen > lost_s:
                 self._pinch.forget(tr.id)
+                self._posture.forget(tr.id)
         self._tracks = [tr for tr in self._tracks if t - tr.last_seen <= lost_s]
         return [self._state(tr, t) for tr in sorted(self._tracks, key=lambda tr: tr.id)]
 
     def _state(self, tr: _Track, t: float) -> HandState:
         lm, stale = tr.landmarks, tr.last_seen != t
+        speed = 0.0 if stale else tr.speed
         return HandState(
-            id=tr.id, t=t, landmarks=lm, stale=stale, pinch=self._pinch.update(tr.id, lm, stale, t), posture=None,
+            id=tr.id, t=t, landmarks=lm, stale=stale, pinch=self._pinch.update(tr.id, lm, stale, t),
+            posture=self._posture.update(tr.id, lm, stale, speed, t),
             index_tip=(float(lm[8, 0]), float(lm[8, 1])), thumb_tip=(float(lm[4, 0]), float(lm[4, 1])),
             palm=tuple(float(v) for v in lm[PALM_LANDMARKS, :2].mean(axis=0)),
-            speed=0.0 if stale else tr.speed, label=tr.label)
+            speed=speed, label=tr.label)
