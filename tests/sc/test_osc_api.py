@@ -7,10 +7,14 @@ therefore (1) wait for the engine to confirm a change (/as/test/sync, or the fx_
 measuring, and (2) find events in the audio itself (a held note, a cliff in the level) instead of at Python times.
 The PRD's thresholds are unchanged. Latency itself is measured for the G1 report, on a quiet machine."""
 import math
+import socket
+import subprocess
 import time
 
 import librosa
 import numpy as np
+import pytest
+from pythonosc.osc_message_builder import OscMessageBuilder
 
 from tools.audio_metrics import SR, env_db, pitch_track, retune_transient_db
 
@@ -93,8 +97,48 @@ def test_ready_sent_on_boot(engine):                                   # P1-R01:
     assert engine.msgs[0][1] == "/as/ready" and engine.msgs[0][2] == [1, B, 48000]
 
 
-def test_hello_gets_ready(fresh):
-    assert fresh.request("/as/hello", 1, reply="/as/ready") == [1, B, 48000]
+def test_hello_gets_ready(fresh):                                      # sclang answers itself: PRD's 1 s holds
+    assert fresh.request("/as/hello", 1, reply="/as/ready", timeout=1.0) == [1, B, 48000]
+
+
+def test_engine_opens_no_audio_input(engine):
+    """The engine never uses an input. Opening one can stop scsynth booting when the input runs at another rate
+    than the output (a Bluetooth headset's mic: "Mismatched sample rates ... set the number of input channels to
+    0"), and asks for microphone permission. scsynth still lists the default input device; -i 0 is what counts."""
+    pids = subprocess.run(["pgrep", "-P", str(engine.proc.pid), "scsynth"], capture_output=True, text=True).stdout.split()
+    assert len(pids) == 1
+    args = subprocess.run(["ps", "-o", "args=", "-p", pids[0]], capture_output=True, text=True).stdout.split()
+    assert args[args.index("-i") + 1] == "0"
+
+
+def lan_address():
+    """This Mac's LAN address, or None. connect() on UDP sends nothing; it only picks the outgoing interface."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))                                 # TEST-NET-1: never routed anywhere
+            ip = s.getsockname()[0]
+        except OSError:
+            return None
+    return None if ip.startswith("127.") else ip
+
+
+def test_messages_from_other_hosts_are_ignored(fresh):
+    """Appendix B is localhost only, but sclang listens on every interface: anything on the LAN could play the
+    instrument or, with AS_TEST=1, record to any path. Sent from this Mac's LAN address, a message must be dropped."""
+    ip = lan_address()
+    if ip is None:
+        pytest.skip("no LAN interface")
+    msg = OscMessageBuilder("/as/string/new")
+    for v in (99, 60.0, 0.0, 0.3):
+        msg.add_arg(v)
+    log_before = len(fresh.log())
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind((ip, 0))
+        s.sendto(msg.build().dgram, (ip, 57120))
+    time.sleep(0.5)
+    if "AS_REMOTE_MSG" not in fresh.log()[log_before:]:
+        pytest.skip("this machine never delivers LAN-sourced packets to sclang (filtered before it), so nothing to drop")
+    assert fresh.stats()[3] == 0
 
 
 def test_pluck_produces_sound(fresh, tmp_path):
@@ -369,6 +413,7 @@ def test_preset_switch_no_pop(fresh, tmp_path):                        # RF5
     for i, midi in enumerate((48.0, 55.0, 60.0), start=1):
         fresh.send("/as/string/new", i, midi, 0.0, 0.3)
         fresh.send("/as/string/pluck", i, 0.2, 0.8)
+    fresh.send("/as/growl", 1.0, 0.5)                                 # the wobble is only heard through the growl
     fresh.send("/as/wobble", 1, 2)
     pluck_and_ring(fresh, 1.0)
     fresh.send("/as/preset", C)

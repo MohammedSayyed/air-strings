@@ -40,7 +40,9 @@
 ~asPosClip = [0.02, 0.98];
 
 // server
-~asServer = (sampleRate: 48000, hardwareBufferSize: 256, blockSize: 64, memSize: 65536, numRGens: 64, numOutputs: 2);
+// numInputs 0: the engine never records the mic. An open input can stop the boot when it runs at another rate than
+// the output (a Bluetooth headset's mic), and it asks for microphone permission.
+~asServer = (sampleRate: 48000, hardwareBufferSize: 256, blockSize: 64, memSize: 65536, numRGens: 64, numOutputs: 2, numInputs: 0);
 
 // NRT layout (as in the reference renderer) and test seeding
 ~asNrtVoiceBus = 16;

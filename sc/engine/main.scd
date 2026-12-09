@@ -22,6 +22,7 @@ if(NetAddr.langPort != ~asLangPort) {
 	s.options.memSize = ~asServer[\memSize];
 	s.options.numRGens = ~asServer[\numRGens];
 	s.options.numOutputBusChannels = ~asServer[\numOutputs];
+	s.options.numInputBusChannels = ~asServer[\numInputs];
 	s.latency = nil;   // play every message at once: no 200 ms scheduling delay
 
 	start = {

@@ -28,11 +28,13 @@
 
 ~asClip = { |v, range| v.clip(range[0], range[1]) };
 
-// one OSCdef per address; fn gets the parsed args
+// one OSCdef per address; fn gets the parsed args. Appendix B is localhost only, but sclang listens on every
+// interface: only 127.0.0.1 (any port) may drive the engine, so nothing on the LAN can play it or use /as/test/*.
+~asLocal = NetAddr("127.0.0.1", nil);
 ~asOn = { |address, spec, fn|
 	OSCdef(("as" ++ address).asSymbol, { |msg|
 		~asParse.(address, msg[1..], spec) !? { |a| fn.valueArray(a) };
-	}, address);
+	}, address, srcID: ~asLocal);
 };
 
 // fn only for a string id TD has registered with /as/string/new
@@ -85,6 +87,10 @@ OSCdef(\asLevel, { |msg|
 }, '/as_level', Server.default.addr);
 
 if(~asTest) {
+	// tells a test that a non-local message reached sclang at all (some Macs filter them before sclang sees them)
+	thisProcess.addOSCRecvFunc({ |msg, time, addr|
+		if(addr.ip != "127.0.0.1" and: { msg[0].asString.beginsWith("/as/") }) { "AS_REMOTE_MSG % %".format(addr.ip, msg[0]).postln };
+	});
 	~asOn.('/as/test/record', [\s], { |path|
 		fork {
 			var s = Server.default;
