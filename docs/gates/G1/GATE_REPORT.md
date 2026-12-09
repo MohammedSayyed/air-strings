@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
 
-**Status: not green yet. Two things are pending:** COBRA's listening check (question 1), and the live timing check run 5 times in a row on a quiet machine (question 3, option (a)). Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; live timing is checked on a quiet machine with the 30 ms stamp. Every other check passes; the full suite's last run: 88 passed, 1 skipped.
+**Status: not green yet. One thing is pending:** the live timing check, run 5 times in a row on a quiet machine (question 3, option (a)). Decided 2026-12-09: the live take is the same instrument (question 1); DEC-17 keeps the +5 dB makeup; live timing is checked on a quiet machine with the 30 ms stamp. Every other check passes; the full suite's last run: 88 passed, 1 skipped.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -13,7 +13,7 @@
 | Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | avgCPU 8.0 % at 24 voices (< 35 %), 22.4 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.4 s (≤ 20 s). |
 | Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.21 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). Neither number covers scsynth's command path; Live timing does. |
 | Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`, 5 runs in a row on a quiet machine (one TouchDesigner, the repo's `out/` excluded from Spotlight, nothing heavy in the background) → `pytest_live_timing.txt`; `timing_diagnosis_*.txt` | **pending: quiet-machine run** | On today's busy machine (load average 17–21, Spotlight indexing) it passed 5 of 8 runs. When it passes, every pluck lands within ±15 ms and the chug gaps are ≥ 30 dB. The 3 failures were scsynth stalls past the 30 ms stamp: a mute 68 ms late (chug gap 17.6 dB), 0.38 s, and 0.48–0.76 s (the run in `pytest_live_timing.txt`). |
-| Listening | `live_electric_B.wav` (re-recorded, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` and `audition_electric_B_amp_per_string.wav` | pending | COBRA (questions 1 and 2) |
+| Listening | `live_electric_B.wav` (re-recorded, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` and `audition_electric_B_amp_per_string.wav` | PASS | COBRA, 2026-12-09: same instrument. DEC-17 confirmed (+5 dB makeup kept) |
 | Evidence | `docs/gates/G1/` | PASS | pytest logs, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt` and `_30ms.txt` (+ `timing_diagnosis.py`) |
 | Sign-off | COBRA | pending | |
 
@@ -93,6 +93,8 @@
    - The earlier take lacked the opening E♭2 (deviation 12), and its chugs ran together.
    - This one opens with the E♭2 at 0.208 s, like the reference, and its chugs stop like the offline render's.
    - The NRT renders are numerically identical to the reference (`metrics.md`).
+
+   **Decided (COBRA, 2026-12-09): same instrument.**
 2. **DEC-17: the growl makeup (+5 dB, ×1.78).** Confirm or change it, against `audition_electric_B_amp_per_string.wav`, the version you picked. Growl spans (depth > 0.5, 9.85–12.8 s and 13.0–17.45 s), measured against the same file's plain playing (0.2–3.4 s):
 
    | File | Growl vs plain playing |
