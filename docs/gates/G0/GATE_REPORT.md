@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** 099.2025.33230 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** 8ab7882 (branch `phase-0-foundation`; evidence re-run after the review fixes)
 
-**Status: every check passes; awaiting COBRA's sign-off** (and COBRA's look at the textport line). OSC (TD) passes under DEC-22. Tracking passes at the PRD's settings when both hands are held in view (question 2).
+**Status: GREEN, signed off by COBRA on 2026-12-09. Phase 0 is complete.** OSC (TD) passes under DEC-22. Tracking passes at the PRD's settings when both hands are held in view (question 2). The MCP server stays localhost only (question 4).
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -15,7 +15,7 @@
 | Tracking | `td_mediapipe_preview.png`, `td_measurements.md`, `td_tracking_variants.csv`, `td_rate_probe_variants.py`, `td_tracking_runs.csv` | PASS | Both hands tracked and landmarks drawn. 29.3 Hz at 1280×720 with overlays on, both hands steadily in view. Earlier runs with hands moving in and out read 21.8–22.8 Hz. See question 2. |
 | TD performance | `td_perform.png`, `td_measurements.md` | PASS | 59.7 fps mean (min 55.0) at 1280×720 with MediaPipe on |
 | Python path | reopen test via MCP, `td_measurements.md` | PASS (MCP) | After a reopen with the module and path cleared, `core/startup` re-imported `airstrings` 0.1.0. COBRA to check the textport line by eye. |
-| Sign-off | COBRA | pending | |
+| Sign-off | COBRA | APPROVED | 2026-12-09 |
 
 ## Measurements
 - OSC, Python ↔ sclang (doctor, 50 pings): avg 0.13 ms, p95 0.20 ms, 0 lost (`doctor.txt`). It was 0.06 / 0.11 ms with TD closed.
@@ -61,7 +61,7 @@
 
    Phase 2 should expect the update rate to dip while hands come and go.
 3. **`td_mediapipe_preview.png` shows you and the room.** It is committed on this local branch only. To remove it fully, commit 72a987f must be rewritten before `main` is created or anything is pushed; a follow-up commit would leave the original in history. Keep it, or replace it with a crop of the hands?
-4. **The MCP server is part of the committed project.** `/mcp_webserver_base` is embedded in `td/AirStrings.toe`; only its Python modules live outside, in the git-ignored `touchdesigner-mcp-td/`. Its web server runs Python sent in HTTP requests, with no password. Until the review it listened on every network interface, so any device on the local network could run code as you while the project was open. It now listens on 127.0.0.1 only, and MCP still works. Three things remain:
+4. **Decided: (a), keep it as now, localhost only (COBRA, 2026-12-09).** The MCP server is part of the committed project. `/mcp_webserver_base` is embedded in `td/AirStrings.toe`; only its Python modules live outside, in the git-ignored `touchdesigner-mcp-td/`. Its web server runs Python sent in HTTP requests, with no password. Until the review it listened on every network interface, so any device on the local network could run code as you while the project was open. It now listens on 127.0.0.1 only, and MCP still works. Three things remain:
    - The server allows requests from any origin, so a web page in your browser may still reach it on 127.0.0.1. This is likely but not verified.
    - It runs whenever the project is open, performances included.
    - A fresh clone without `touchdesigner-mcp-td/` shows import errors on open.
@@ -82,4 +82,4 @@
 4. Hold your hands up. `/project1/input/MediaPipe` draws the landmarks.
 
 ## Sign-off
-- [ ] COBRA has tried it and approves this gate. Signature / date:
+- [x] COBRA has tried it and approves this gate. Signature / date: COBRA, 2026-12-09
