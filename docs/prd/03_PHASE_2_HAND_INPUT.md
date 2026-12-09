@@ -11,6 +11,7 @@
 - Coordinates are frame widths in the mirrored, displayed image: x ∈ [0, 1], y ∈ [0, FRAME_ASPECT], y down. **Landmarks are (21, 3)**: z is the plugin's depth in the same units (negative toward the camera, wrist origin), or 0 when the plugin gives none.
 - **One** place maps plugin channel names to landmarks: `td_adapter.py`. Inspect the plugin's actual output (for example helper channels like `H1_pinch_distance`, per-landmark `H1_index_fingertip_x/y/z`, world landmarks, or its JSON DAT) and record the mapping table in the adapter's docstring, **including whether z (or world landmarks) is available**. Our pinch and poses use our own measurements, not the plugin's helpers or its gesture classifier.
 - The core never reads the clock; `t` (seconds, TD `absTime.seconds`) is always passed in.
+- **The camera can be off** (Camera switch on `/project1/input`, off when the project opens; G0 deviation 10). Read hands after `camera_gate`, which gives no hands while off. Switching off is a hand loss: hands drop, and any pinch or pose ends.
 
 ## Review focus (this phase)
 1. MediaPipe swaps Left/Right labels when hands cross → ids must follow positions, not labels.

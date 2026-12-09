@@ -17,6 +17,7 @@ class Config:
     hand_lost_ms: int = 150
     hand_match_max_dist: float = 0.15
     max_hands: int = 2
+    camera_on_at_start: bool = False  # privacy: webcam off until switched on (COBRA)
 
     # C.2 Pinch and modes
     pinch_on_ratio: float = 0.25

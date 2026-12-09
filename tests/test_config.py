@@ -17,6 +17,7 @@ def test_config_defaults_match_appendix_c():
     assert DEFAULT.tempo_bpm == 150 and DEFAULT.open_ext_min == 0.92
     assert (DEFAULT.whammy_min_st, DEFAULT.whammy_max_st) == (-12, 2)
     assert DEFAULT.pinch_index_ext_min == 0.45
+    assert DEFAULT.camera_on_at_start is False
 
 def test_config_is_frozen():
     with pytest.raises(FrozenInstanceError):
@@ -47,5 +48,5 @@ def appendix_c_names():
 
 def test_config_has_every_appendix_c_name():
     names = appendix_c_names()
-    assert len(names) == 98  # C.1 7, C.2 9, C.3 6, C.4 11, C.6 35, C.7 30
+    assert len(names) == 99  # C.1 8, C.2 9, C.3 6, C.4 11, C.6 35, C.7 30
     assert [n for n in names if not hasattr(DEFAULT, n.lower())] == []

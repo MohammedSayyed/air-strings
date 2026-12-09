@@ -22,6 +22,7 @@ Tune *design* and *model* values in Phase 5.
 | HAND_LOST_MS | 150 | ms | design | 80–300 | hold the last good hand state this long |
 | HAND_MATCH_MAX_DIST | 0.15 | W | design | 0.08–0.25 | max wrist jump for identity matching |
 | MAX_HANDS | 2 | — | design | — | extra hands are ignored |
+| CAMERA_ON_AT_START | false | bool | COBRA | — | the webcam and tracking stay off when the project opens until the Camera switch (`/project1/input`, key C) turns them on |
 
 ## C.2 Pinch and modes
 | Name | Default | Unit | Source | Tune range | Notes |

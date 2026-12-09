@@ -31,7 +31,7 @@
 ## 1. Requirements
 | ID | Requirement | Reference |
 |---|---|---|
-| P4-R01 | Background: mirrored webcam, brightness −15 %, saturation −20 %. | REF-V07 |
+| P4-R01 | Background: mirrored webcam, brightness −15 %, saturation −20 %. Black while the Camera switch is off (MediaPipe's `video` output freezes on its last frame). | REF-V07 |
 | P4-R02 | Hand overlay: bones 3 px BONE_COLOR, joints r = 4 px JOINT_COLOR, rings r = 9 px stroke 2 px on thumb and index tips, white when idle and orange while pinching. | REF-V08 |
 | P4-R03 | Resting string: core 2.5 px white; endpoint rings r = 6 px; end caps perpendicular from −0.012 W to the ruler; ruler at +RULER_OFFSET along n with 12 divisions (13 ticks) alternating long and short; a faint tint of the last glow colour (10 %). | REF-V02 |
 | P4-R04 | Preview: dashed white line (10 px on, 8 px off) between the pinch points, with rings at the ends; red flash when `refused`. | REF-V01 |
