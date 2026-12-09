@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from airstrings.filters import OneEuro, PointFilter2D
+from airstrings.postures import EPS, finger_extension, hand_size, metric_mode
 
 PALM_LANDMARKS = [0, 5, 9, 13, 17]
 
@@ -33,6 +34,47 @@ class HandState:
     label: str
 
 
+@dataclass(frozen=True)
+class PinchState:
+    active: bool
+    point: tuple[float, float]  # midpoint of the thumb and index tips
+    ratio: float  # |lm4 − lm8| ÷ |lm0 − lm9|, x and y
+    edge: str | None  # "on", "off" or None
+
+
+class PinchDetector:
+    """Hysteresis (on < PINCH_ON_RATIO, off > PINCH_OFF_RATIO) held PINCH_MIN_FRAMES frames; an "on" also
+    needs the index extended ≥ PINCH_INDEX_EXT_MIN, so a fist never starts a pinch. Frozen while stale."""
+
+    def __init__(self, config):
+        self.config = config
+        self._hands: dict[int, list] = {}  # id → [active, frames past the threshold, last state]
+
+    def forget(self, hand_id: int):
+        self._hands.pop(hand_id, None)
+
+    def update(self, hand_id: int, landmarks, stale: bool, t: float) -> PinchState:
+        c = self.config
+        h = self._hands.setdefault(hand_id, [False, 0, None])
+        if stale and h[2] is not None:
+            return PinchState(h[0], h[2].point, h[2].ratio, None)
+        lm = landmarks
+        ratio = float(np.linalg.norm(lm[4, :2] - lm[8, :2]) / max(hand_size(lm), EPS))
+        point = (float(lm[4, 0] + lm[8, 0]) / 2, float(lm[4, 1] + lm[8, 1]) / 2)
+        if h[0]:
+            past = ratio > c.pinch_off_ratio
+        else:
+            past = ratio < c.pinch_on_ratio and \
+                finger_extension(lm, "index", metric_mode(lm, c), c) >= c.pinch_index_ext_min
+        h[1] = h[1] + 1 if past else 0
+        edge = None
+        if h[1] >= c.pinch_min_frames:
+            h[0], h[1] = not h[0], 0
+            edge = "on" if h[0] else "off"
+        h[2] = PinchState(h[0], point, ratio, edge)
+        return h[2]
+
+
 class _Track:
     def __init__(self, track_id, config):
         self.id, self.config = track_id, config
@@ -56,6 +98,7 @@ class HandInput:
         self.config = config
         self._tracks: list[_Track] = []
         self._next_id = 1
+        self._pinch = PinchDetector(config)
 
     def update(self, raw: list[RawHand], t: float) -> list[HandState]:
         c = self.config
@@ -75,13 +118,16 @@ class HandInput:
                 tr.see(h, t)
                 self._tracks.append(tr)
         lost_s = c.hand_lost_ms / 1000
+        for tr in self._tracks:
+            if t - tr.last_seen > lost_s:
+                self._pinch.forget(tr.id)
         self._tracks = [tr for tr in self._tracks if t - tr.last_seen <= lost_s]
         return [self._state(tr, t) for tr in sorted(self._tracks, key=lambda tr: tr.id)]
 
     def _state(self, tr: _Track, t: float) -> HandState:
         lm, stale = tr.landmarks, tr.last_seen != t
         return HandState(
-            id=tr.id, t=t, landmarks=lm, stale=stale, pinch=None, posture=None,
+            id=tr.id, t=t, landmarks=lm, stale=stale, pinch=self._pinch.update(tr.id, lm, stale, t), posture=None,
             index_tip=(float(lm[8, 0]), float(lm[8, 1])), thumb_tip=(float(lm[4, 0]), float(lm[4, 1])),
             palm=tuple(float(v) for v in lm[PALM_LANDMARKS, :2].mean(axis=0)),
             speed=0.0 if stale else tr.speed, label=tr.label)
