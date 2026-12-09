@@ -37,11 +37,13 @@ def run_sclang(script, *args, timeout=120) -> subprocess.CompletedProcess:
                           stderr=subprocess.STDOUT, text=True, errors="replace", timeout=timeout)
 
 
-def spawn_sclang(script, *args, ready: str, timeout: float = 30.0) -> subprocess.Popen:
-    """Start a long-running .scd and return once it prints `ready`; the caller kills it when done."""
+def spawn_sclang(script, *args, ready: str, timeout: float = 30.0, env: dict | None = None) -> subprocess.Popen:
+    """Start a long-running .scd and return once it prints `ready`; the caller kills it when done.
+    `env` adds to the inherited environment. Everything sclang prints is kept in `proc.lines`."""
     proc = subprocess.Popen([str(find_sclang()), str(script), *map(str, args)], stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True, errors="replace")
-    lines = []
+                            stderr=subprocess.STDOUT, text=True, errors="replace",
+                            env={**os.environ, **env} if env else None)
+    lines = proc.lines = []
 
     def drain():  # for the process's whole life: a full stdout pipe would block sclang
         for line in proc.stdout:

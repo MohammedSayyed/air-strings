@@ -63,9 +63,11 @@
 // variant: \full | \dry (no room) | \raw (no room, no limiter) | \nolim (room, no limiter) | \debug (full + [w_eff, beat] on dbgOut)
 ~asBuildFxDef = { |name, variant=\full|
 	var p = ~asPresets[name.asSymbol], c = ~asCommon, g = ~asCommon[\growl];
+	var rmsWindow = (~asServer[\sampleRate] / ~asLevelReplyHz).asInteger;   // one /as/level period of samples
 	variant = variant.asSymbol;
-	SynthDef(("as_fx_" ++ name ++ "_" ++ variant).asSymbol, { |out=0, depth=0, w=0, lfoOn=0, div=1, lfoDepth=1, master=1, dbgOut=2|
+	SynthDef(("as_fx_" ++ name ++ "_" ++ variant).asSymbol, { |out=0, depth=0, w=0, lfoOn=0, div=1, lfoDepth=1, master=1, dbgOut=2, gate=1|
 		var in = \in.kr(~asNrtVoiceBus), bpm = \bpm.kr(~asTempoBpm), roomMix = \roomMix.kr(p[\roomMix]);
+		var bendBus = \bendBus.kr(~asNrtBendBus), replyRate = \replyRate.kr(0), levelRate = \levelRate.kr(0);
 		var x = In.ar(in, 2), beat, wrap, divL, ph, lfo, onL, wMan, ww, f1, f2, f3, form, wah, growl, combd, dep;
 		if(p[\perString].not) { x = ~asAmp.(x, p[\drive]) };
 		x = ~asCab.(x);
@@ -95,8 +97,13 @@
 		};
 		x = LeakDC.ar(x) * master;
 		if((variant != \raw) and: { variant != \nolim }) { x = Limiter.ar(x, c[\limit], c[\limitLook]) };
+		// preset swap: fades in at start, fades out and frees itself when gate drops
+		x = x * EnvGen.ar(Env.asr(~asFxFade, 1, ~asFxFade), gate, doneAction: 2);
 		Out.ar(out, x);
 		if(variant == \debug) { Out.ar(dbgOut, K2A.ar([ww, beat])) };
+		// rate 0 = off (Impulse.kr(0) still fires once at start, hence the guard)
+		SendReply.kr(Impulse.kr(replyRate) * (replyRate > 0), '/as_fx', [ww, dep, In.kr(bendBus), beat]);
+		SendReply.kr(Impulse.kr(levelRate) * (levelRate > 0), '/as_level', A2K.kr(RunningSum.rms(x, rmsWindow)));
 	});
 };
 )
