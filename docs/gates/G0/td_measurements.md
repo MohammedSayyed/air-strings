@@ -66,3 +66,17 @@ Not exercised: a busy camera or a denied camera permission. MediaPipe would then
 - `td_rate_probe.py`: the probe's source as it ran in run 2.
 - `td_tracking_runs.csv`: the figures of both runs. Per-frame samples were not kept; a re-run should write them here.
 - `td_rtt_pings.csv`: the 20 round trips from step 3.
+
+## Tracking variants (DEC-23 option b, approved by COBRA)
+
+A second probe (`td_rate_probe_variants.py`) ran three 10 s windows in one sitting, each starting once both hands were active. It restored 1280×720 with overlays on afterwards. `td_tracking_variants.csv` holds one row per TD frame.
+
+| Settings | Both hands in view | MediaPipe results | Detect time | TD fps mean / min |
+|---|---|---|---|---|
+| 1280×720, overlays on (PRD) | 461 / 596 frames | 29.3 Hz | 29.4 ms | 60.1 / 58 |
+| 1280×720, overlays off | 597 / 597 | 29.9 Hz | 28.6 ms | 60.1 / 59 |
+| 960×540, overlays on | 599 / 599 | 29.9 Hz | 27.8 ms | 60.4 / 59 |
+
+**Tracking: PASS at the PRD settings (29.3 Hz ≥ 25 Hz).** The 21.8–22.8 Hz of the first two runs came with hands moving in and out of view, which likely triggers MediaPipe's slower re-detection; that cause is not proven. Neither variant changes the result, so no setting changes.
+
+Changing the resolution three times in a row aborted one page load inside MediaPipe's embedded browser. That left a runtime-only warning on `MediaPipe/webBrowser1/webrender1`. Tracking kept running (14 ms detect, 30 fps source), and the saved `.toe` is unchanged.

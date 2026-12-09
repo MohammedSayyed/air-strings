@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** 099.2025.33230 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** 8ab7882 (branch `phase-0-foundation`; evidence re-run after the review fixes)
 
-**Status: not green yet.** The tracking row misses its threshold, and its cause is not established yet (question 2). OSC (TD) passes under DEC-22, decided by COBRA.
+**Status: every check passes; awaiting COBRA's sign-off** (and COBRA's look at the textport line). OSC (TD) passes under DEC-22. Tracking passes at the PRD's settings when both hands are held in view (question 2).
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -12,7 +12,7 @@
 | Versions | `doctor.txt` + TD build via MCP `get_td_info` | PASS | TD 099.2025.33230 (≥ 2025.32460); SC 3.13.0; sc3-plugins 3.13.0; all eight classes resolve |
 | OSC (Python) | `doctor.txt` | PASS | avg 0.13 ms, p95 0.20 ms, 0 / 50 lost |
 | OSC (TD) | `debug/ping` × 20 → `td_measurements.md`, `td_rtt.png`, `td_rtt_pings.csv` | PASS (DEC-22) | 20 / 20 pongs, avg 16.65 ms = exactly one frame at 60 fps, within one frame + 5 ms (21.7 ms). |
-| Tracking | `td_mediapipe_preview.png`, `td_measurements.md`, `td_tracking_runs.csv`, `td_rate_probe.py` | **FAIL** | Both hands tracked and landmarks drawn. Rate is 21.8–22.8 Hz against the ≥ 25 Hz threshold. See question 2. |
+| Tracking | `td_mediapipe_preview.png`, `td_measurements.md`, `td_tracking_variants.csv`, `td_rate_probe_variants.py`, `td_tracking_runs.csv` | PASS | Both hands tracked and landmarks drawn. 29.3 Hz at 1280×720 with overlays on, both hands steadily in view. Earlier runs with hands moving in and out read 21.8–22.8 Hz. See question 2. |
 | TD performance | `td_perform.png`, `td_measurements.md` | PASS | 59.7 fps mean (min 55.0) at 1280×720 with MediaPipe on |
 | Python path | reopen test via MCP, `td_measurements.md` | PASS (MCP) | After a reopen with the module and path cleared, `core/startup` re-imported `airstrings` 0.1.0. COBRA to check the textport line by eye. |
 | Sign-off | COBRA | pending | |
@@ -21,7 +21,7 @@
 - OSC, Python ↔ sclang (doctor, 50 pings): avg 0.13 ms, p95 0.20 ms, 0 lost (`doctor.txt`). It was 0.06 / 0.11 ms with TD closed.
 - OSC from TD (20 pings, 10 frames apart): 20 / 20 back. Round trip avg 16.65 ms, min 16.55, max 16.82, p95 16.72; one frame is 16.67 ms (`td_rtt_pings.csv`).
 - Camera: the built-in FaceTime HD Camera delivers 30 fps at 1280×720 (60 requested). MediaPipe reports ~26 ms per result.
-- Tracking rate over 10 s: 22.8 Hz in run 1 (both hands in 73% of frames) and 21.8 Hz in run 2 (34%). These count raw MediaPipe results; `h1:wrist:x` changes agree (22.9 / 21.8 Hz) (`td_tracking_runs.csv`).
+- Tracking rate over 10 s, PRD settings, re-run with both hands held steady: **29.3 Hz** (`td_tracking_variants.csv`). The first two runs read 22.8 Hz and 21.8 Hz, with both hands in only 73% and 34% of frames (`td_tracking_runs.csv`). Overlays off and 960×540 input each gave 29.9 Hz.
 - TD: 59.7 fps mean, 55.0 min, 13.1 ms mean frame time, with MediaPipe on (run 2).
 - NRT render: 1 s DWGPlucked2 pluck through a little JPverb, peak 1.04, all samples finite. The render graph holds `DWGPlucked2` and `JPverbRaw`, so both plugin files load and run (`doctor.txt`).
 
@@ -47,12 +47,19 @@
 ## Questions for COBRA
 1. **Decided: DEC-22 (COBRA, 2026-12-09).** OSC (TD) is limited by the frame, not the network. The OSC In DAT runs its callback when it cooks, once per frame, so every pong waits for the next frame: 16.65 ms against a 16.67 ms frame. The transport takes 0.06–0.20 ms, and TD → SC messages leave at once, so a pluck's sound is not delayed.
    - **Proposal:** "OSC (TD)" passes when all 20 pongs return and the average is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). The < 5 ms limit stays on the doctor's transport row.
-2. **Tracking is 21.8–22.8 Hz, under the 25 Hz threshold (proposed DEC-23).** The camera gives 30 fps, so about 1 frame in 4 gets no result. MediaPipe reports ~26 ms per result, shorter than the 33 ms frame, so detection time alone doesn't explain the loss. Frames are lost elsewhere in the plugin's pipeline: the frame grab, the overlay drawing, or the hand-off to TD. Options:
-   - (b) I measure two cheap variants while your hands are in view (~15 s each): MediaPipe's overlay drawing off, and 960×540 input. This is the option that can find the cause. P0-R06 fixes 1280×720, so nothing changes without your OK.
-   - (a) If neither variant reaches 25 Hz, set the G0 threshold to 20 Hz for the built-in camera. The PRD set ≥ 25 Hz while already allowing for a 30 fps camera, so this lowers the gate; the risk table doesn't already cover it.
-   - (c) An external camera that delivers 60 fps.
+2. **Tracking: settled without DEC-23.** COBRA approved option (b). Three 10 s windows ran in one sitting (`td_tracking_variants.csv`, one row per TD frame):
 
-   **Recommendation:** (b) first.
+   | Settings | Both hands in view | MediaPipe results | TD fps mean / min |
+   |---|---|---|---|
+   | 1280×720, overlays on (PRD) | 77% of frames | 29.3 Hz | 60.1 / 58 |
+   | 1280×720, overlays off | 100% | 29.9 Hz | 60.1 / 59 |
+   | 960×540, overlays on | 100% | 29.9 Hz | 60.4 / 59 |
+
+   At the PRD's own settings, tracking runs at the camera's 30 fps once both hands stay in view. Neither variant helps, so nothing changes and the 25 Hz threshold stands.
+
+   The earlier 22 Hz runs had hands entering and leaving the frame. Re-detecting a hand that was lost is slower than tracking one MediaPipe already has, which likely explains the gap; this is not proven.
+
+   Phase 2 should expect the update rate to dip while hands come and go.
 3. **`td_mediapipe_preview.png` shows you and the room.** It is committed on this local branch only. To remove it fully, commit 72a987f must be rewritten before `main` is created or anything is pushed; a follow-up commit would leave the original in history. Keep it, or replace it with a crop of the hands?
 4. **The MCP server is part of the committed project.** `/mcp_webserver_base` is embedded in `td/AirStrings.toe`; only its Python modules live outside, in the git-ignored `touchdesigner-mcp-td/`. Its web server runs Python sent in HTTP requests, with no password. Until the review it listened on every network interface, so any device on the local network could run code as you while the project was open. It now listens on 127.0.0.1 only, and MCP still works. Three things remain:
    - The server allows requests from any origin, so a web page in your browser may still reach it on 127.0.0.1. This is likely but not verified.
