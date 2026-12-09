@@ -117,3 +117,72 @@ def limiter_gr_db(full, nolim, delay):
     rn = np.sqrt((mono(nolim)[:n * hop].reshape(n, hop) ** 2).mean(1))
     act = rn > 10 ** (-50 / 20)
     return 20 * np.log10((rn[act] + 1e-12) / (rf[act] + 1e-12))
+
+
+# ---- growl -----------------------------------------------------------------------------------------------------
+
+def growl_response_centroid(on, off, t0, t1, lo=150, hi=4000):
+    """Spectral centroid of the growl's response: |on|^2 / |off|^2 over [t0, t1], both renders with the same seed,
+    so the string's own harmonics cancel and only the growl filter's shape remains."""
+    a, b = int(t0 * SR), int(t1 * SR)
+    w = np.hanning(b - a)
+    s_on = np.abs(np.fft.rfft(mono(on)[a:b] * w)) ** 2
+    s_off = np.abs(np.fft.rfft(mono(off)[a:b] * w)) ** 2
+    f = np.fft.rfftfreq(b - a, 1 / SR)
+    band = (f >= lo) & (f <= hi)
+    m = band & (s_off > s_off[band].max() * 1e-4)
+    h = s_on[m] / s_off[m]
+    return float((h * f[m]).sum() / h.sum())
+
+
+# ---- wobble (debug renders: channel 2 = w_eff, channel 3 = beat fraction) ----------------------------------------
+
+BLOCK = 64  # one control block
+WOBBLE_SEGMENTS = {"1/4@150": (0.6, 2.35), "1/8@150": (2.45, 3.95), "1/8T@150": (4.05, 5.55),
+                   "1/16@150": (5.65, 6.45), "1/16@120": (6.6, 7.95)}
+
+
+def _debug_blocks(x):
+    """(times, w_eff, beat), one value per control block."""
+    w, beat = x[::BLOCK, 2], x[::BLOCK, 3]
+    return np.arange(len(w)) * BLOCK / SR, w, beat
+
+
+def beat_wraps(x):
+    """Times where the beat fraction drops, i.e. each new beat."""
+    t, _, beat = _debug_blocks(x)
+    return t[1:][np.diff(beat) < -0.5]
+
+
+def wobble_rates(x):
+    """LFO rate in Hz for each segment of wobble.json, from upward zero crossings of w_eff around its mean."""
+    t, w, _ = _debug_blocks(x)
+    out = {}
+    for name, (a, b) in WOBBLE_SEGMENTS.items():
+        s = (t >= a) & (t <= b)
+        y, ts = w[s] - w[s].mean(), t[s]
+        zc = ts[1:][(y[:-1] < 0) & (y[1:] >= 0)]
+        out[name] = float((len(zc) - 1) / (zc[-1] - zc[0])) if len(zc) > 2 else float("nan")
+    return out
+
+
+def lfo_minima(x, after, spacing, floor=0.02, tol=0.1):
+    """Minima of w_eff (below `floor`) after `after` that are followed by the next minimum `spacing` s later
+    (+- tol), so the first entry is where an LFO with that period starts."""
+    t, w, _ = _debug_blocks(x)
+    idx = [i for i in range(1, len(w) - 1) if t[i] > after and w[i] <= w[i - 1] and w[i] < w[i + 1] and w[i] < floor]
+    mins = t[idx]
+    return [float(a) for a, b in zip(mins, mins[1:]) if abs((b - a) - spacing) <= tol * spacing]
+
+
+def max_block_step(x, t0, t1):
+    """Largest change of w_eff between consecutive control blocks in [t0, t1]: the LFO must be continuous."""
+    t, w, _ = _debug_blocks(x)
+    return float(np.abs(np.diff(w[(t > t0) & (t < t1)])).max())
+
+
+def max_w_at_beats(x, t0, t1):
+    """Largest |w_eff| at a beat wrap in [t0, t1]: the LFO is 0 on every beat when it is beat-locked."""
+    t, w, _ = _debug_blocks(x)
+    idx = [int(np.argmin(np.abs(t - b))) for b in beat_wraps(x) if t0 < b < t1]
+    return float(np.max(np.abs(w[idx])))
