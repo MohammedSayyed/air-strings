@@ -1,0 +1,342 @@
+{
+ "name": "cpu24",
+ "duration": 11.0,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 1,
+   "midi": 39,
+   "pan": -0.7
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 2,
+   "midi": 43,
+   "pan": -0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 3,
+   "midi": 44,
+   "pan": -0.3
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 4,
+   "midi": 48,
+   "pan": -0.1
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 5,
+   "midi": 50,
+   "pan": 0.1
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 6,
+   "midi": 51,
+   "pan": 0.3
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 7,
+   "midi": 55,
+   "pan": 0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 8,
+   "midi": 56,
+   "pan": 0.7
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 9,
+   "midi": 60,
+   "pan": -0.7
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 10,
+   "midi": 62,
+   "pan": -0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 11,
+   "midi": 63,
+   "pan": -0.3
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 12,
+   "midi": 67,
+   "pan": -0.1
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 13,
+   "midi": 68,
+   "pan": 0.1
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 14,
+   "midi": 72,
+   "pan": 0.3
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 15,
+   "midi": 74,
+   "pan": 0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 16,
+   "midi": 75,
+   "pan": 0.7
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 17,
+   "midi": 79,
+   "pan": -0.7
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 18,
+   "midi": 80,
+   "pan": -0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 19,
+   "midi": 84,
+   "pan": -0.3
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 20,
+   "midi": 86,
+   "pan": -0.1
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 21,
+   "midi": 87,
+   "pan": 0.1
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 22,
+   "midi": 91,
+   "pan": 0.3
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 23,
+   "midi": 92,
+   "pan": 0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 24,
+   "midi": 39,
+   "pan": 0.7
+  },
+  {
+   "t": 0.1,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.1208,
+   "op": "pluck",
+   "string": 2,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.1417,
+   "op": "pluck",
+   "string": 3,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.1625,
+   "op": "pluck",
+   "string": 4,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.1833,
+   "op": "pluck",
+   "string": 5,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.2042,
+   "op": "pluck",
+   "string": 6,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.225,
+   "op": "pluck",
+   "string": 7,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.2458,
+   "op": "pluck",
+   "string": 8,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.2667,
+   "op": "pluck",
+   "string": 9,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.2875,
+   "op": "pluck",
+   "string": 10,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.3083,
+   "op": "pluck",
+   "string": 11,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.3292,
+   "op": "pluck",
+   "string": 12,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.35,
+   "op": "pluck",
+   "string": 13,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.3708,
+   "op": "pluck",
+   "string": 14,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.3917,
+   "op": "pluck",
+   "string": 15,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.4125,
+   "op": "pluck",
+   "string": 16,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.4333,
+   "op": "pluck",
+   "string": 17,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.4542,
+   "op": "pluck",
+   "string": 18,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.475,
+   "op": "pluck",
+   "string": 19,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.4958,
+   "op": "pluck",
+   "string": 20,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.5167,
+   "op": "pluck",
+   "string": 21,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.5375,
+   "op": "pluck",
+   "string": 22,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.5583,
+   "op": "pluck",
+   "string": 23,
+   "pos": 0.15,
+   "force": 0.8
+  },
+  {
+   "t": 0.5792,
+   "op": "pluck",
+   "string": 24,
+   "pos": 0.15,
+   "force": 0.8
+  }
+ ]
+}

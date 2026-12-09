@@ -6,6 +6,7 @@ td/Backup/
 out/
 *.wav
 !docs/refs/audio/*.wav
+!docs/gates/G1/*.wav
 # MediaPipe plugin v0.6.1: MediaPipe.tox is 187 MB (over GitHub's 100 MB limit); see td/toxes/README.md
 td/toxes/MediaPipe.tox
 td/toxes/hand_tracking.tox

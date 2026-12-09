@@ -1,0 +1,65 @@
+{
+ "name": "dynamics",
+ "duration": 8.5,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 1,
+   "midi": 48,
+   "pan": 0.0
+  },
+  {
+   "t": 0.3,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.15,
+   "force": 0.1
+  },
+  {
+   "t": 1.8,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  },
+  {
+   "t": 2.3,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.15,
+   "force": 0.3
+  },
+  {
+   "t": 3.8,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  },
+  {
+   "t": 4.3,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.15,
+   "force": 0.6
+  },
+  {
+   "t": 5.8,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  },
+  {
+   "t": 6.3,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.15,
+   "force": 0.95
+  },
+  {
+   "t": 7.8,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  }
+ ]
+}

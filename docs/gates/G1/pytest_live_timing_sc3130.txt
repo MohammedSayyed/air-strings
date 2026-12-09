@@ -1,0 +1,12 @@
+run 1: 1 passed in 17.70s  load average 11.8 / 12.6 / 14.9  scsynth late bundles: none
+run 2: 1 failed in 15.91s  load average 14.6 / 13.2 / 15.0  scsynth late bundles: 1 ms, 21 ms
+    E       AssertionError: ([8.0, 4.0, 3.0, 30.0, 9.0, 9.0, ...], "load average 12.5; scsynth: ['late 0.000747491', 'late 0.020747705']")
+    E       assert 30.0 <= 15
+run 3: 1 passed in 16.00s  load average 12.5 / 12.8 / 14.9  scsynth late bundles: none
+run 4: 1 failed in 16.38s  load average 11.1 / 12.5 / 14.7  scsynth late bundles: 603 ms, 603 ms, 603 ms, 603 ms, 303 ms, 27 ms, 27 ms, 1800 ms, 1690 ms, 1696 ms, 1606 ms, 1496 ms, 1496 ms, 1406 ms, 1296 ms, 1296 ms, 1243 ms, 1133 ms, 1133 ms
+    E       AssertionError: onsets [0.612, 1.804, 3.303, 6.81] for plucks at [0.3, 1.8, 3.3, 5.0, 5.2, 5.4, 5.6]; load average 10.7; scsynth: ['late 1.405688423', 'late 1.295688290', 'late 1.295688290', 'late 1.243022031', 'late 1.133021897', 'late 1.133021897']
+    E       assert 4 == 7
+run 5: 1 failed in 17.12s  load average 10.6 / 12.3 / 14.6  scsynth late bundles: 12 ms
+    E       AssertionError: ([8.0, 4.0, 3.0, 20.0, 9.0, 9.0, ...], "load average 9.3; scsynth: ['late 0.011804979']")
+    E       assert 20.0 <= 15
+2 of 5 runs passed

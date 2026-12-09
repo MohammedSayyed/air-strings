@@ -1,0 +1,12 @@
+/as/ping RTT ms (50, sclang only): avg 1.00  p50 0.51  p95 2.75  max 8.76
+/as/test/sync RTT ms (50, through scsynth): avg 10.06  p50 8.96  p95 17.44  max 20.12
+/as/stats with 24 ringing voices: avgCPU 12.5 %  peakCPU 14.8 %  voices 24  strings 24
+/as/stats with 48 ringing voices: avgCPU 21.4 %  peakCPU 24.0 %  voices 48  strings 48
+voice lifetime: six probe notes -> 0 voices after 13.2 s
+live recording: docs/gates/G1/live_electric_B.wav (audition.json, preset B, live engine, stamped 30 ms)
+  /as/error during the take: none
+  scsynth late bundles: none
+  first onset 0.208 s (offline render 0.208 s); pitch over 0.3-1.2 s: E♭2 +0.3 cents
+  chug gaps at [1.5, 1.7, 1.9, 2.1]: live [34.1, 35.6, 35.4, 35.8] dB, offline [34.9, 34.6, 36.0, 35.8] dB
+  chug gaps at [3.1, 3.3]: live [35.9, 35.3] dB, offline [35.2, 35.7] dB
+  loudness -17.88 LUFS, true peak -3.19 dBTP

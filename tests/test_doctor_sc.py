@@ -50,3 +50,11 @@ def test_sc_render_loads_jpverb(tmp_path):
     ugens = [line.split()[1:] for line in r.stdout.splitlines() if line.startswith("DOCTOR_RENDER_UGENS")]
     assert ugens and {"DWGPlucked2", "JPverbRaw"} <= set(ugens[0])
     assert "DOCTOR_RENDER_DONE" in r.stdout
+
+
+def test_version_verdict_requires_3_14_1():                      # DEC-24: 3.13's scsynth starves its UDP thread
+    from tools.doctor import version_verdict
+    assert version_verdict("3.14.1")[0] and version_verdict("3.14.2")[0]
+    ok, why = version_verdict("3.13.0")
+    assert not ok and "3.14.1" in why and "DEC-24" in why
+    assert not version_verdict("3.14.0")[0] and not version_verdict("unknown")[0]

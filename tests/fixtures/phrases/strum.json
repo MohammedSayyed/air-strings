@@ -1,0 +1,76 @@
+{
+ "name": "strum",
+ "duration": 3.0,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 10,
+   "midi": 48,
+   "pan": -0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 11,
+   "midi": 50,
+   "pan": -0.25
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 12,
+   "midi": 51,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 13,
+   "midi": 55,
+   "pan": 0.25
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 14,
+   "midi": 56,
+   "pan": 0.5
+  },
+  {
+   "t": 0.5,
+   "op": "pluck",
+   "string": 10,
+   "pos": 0.18,
+   "force": 0.8
+  },
+  {
+   "t": 0.535,
+   "op": "pluck",
+   "string": 11,
+   "pos": 0.18,
+   "force": 0.8
+  },
+  {
+   "t": 0.57,
+   "op": "pluck",
+   "string": 12,
+   "pos": 0.18,
+   "force": 0.8
+  },
+  {
+   "t": 0.605,
+   "op": "pluck",
+   "string": 13,
+   "pos": 0.18,
+   "force": 0.8
+  },
+  {
+   "t": 0.64,
+   "op": "pluck",
+   "string": 14,
+   "pos": 0.18,
+   "force": 0.8
+  }
+ ]
+}

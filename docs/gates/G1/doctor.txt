@@ -1,0 +1,8 @@
+| Check | Result | Detail |
+|---|---|---|
+| Python packages | PASS | pytest numpy pythonosc soundfile scipy librosa pyloudnorm |
+| sclang | PASS | /Applications/SuperCollider.app/Contents/MacOS/sclang |
+| SC version | PASS | 3.14.1 |
+| sc3-plugins classes | PASS | all 8 classes resolve |
+| NRT render | PASS | 1 s DWGPlucked2 pluck through JPverb, peak 1.75 |
+| OSC round trip | FAIL | reply port 7401 is busy: is TouchDesigner's io/osc_in (or an engine) listening? Close it and retry. |

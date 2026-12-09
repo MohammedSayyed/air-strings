@@ -1,10 +1,17 @@
-# Appendix B: OSC protocol v1 (normative, pack rev 2)
+# Appendix B: OSC protocol v2 (normative, pack rev 2)
 
 Both sides must implement exactly this. Any change bumps `PROTOCOL_VERSION` in `td/python/airstrings/osc_protocol.py` **and** `~asProtocolVersion` in `sc/engine/config.scd`, plus this file.
 
 > Rev 2 of the pack redefines v1 before anything shipped: the preset names are electric, `body_wet` is gone, and the expression messages (`/as/bend`, `/as/growl`, `/as/wobble`, `/as/tempo`, `/as/fx_state`) are new. Code written against the v1 pack's acoustic draft must follow this file.
+>
+> **v2** (2026-12-09, DEC-23) adds time-stamped sending (**Timing** below). Messages and arguments are unchanged.
 
 - **Transport:** UDP on localhost. TD → SC goes to **127.0.0.1:57120** (sclang). SC → TD goes to **127.0.0.1:7401** (TD OSC In DAT for events, OSC In CHOP for `/as/fx_state`).
+- **Timing (v2):** TD sends every message inside an OSC bundle. The bundle's time tag is its send time + `OSC_LATENCY_MS` (30 ms, Appendix C). Time tags are NTP time from the system clock, which both sides share. SC plays the bundle's server commands at that time tag, to the sample, so command-path delays shorter than the latency never reach the audio.
+  - A bundle that arrives after its time tag plays at once (late).
+  - A plain message also plays at once.
+  - Stamp everything or nothing: a plain mute could overtake its stamped pluck.
+  - Replies (`/as/pong`, `/as/stats`, `/as/error`, …) are answered on arrival.
 - **Types:** `i` = int32, `f` = float32, `s` = string. Arguments are positional.
 - **IDs:** TD assigns string ids, which are positive int32s, increase monotonically during a session and are never reused.
 - **Ranges:** SC clamps every float to the range given here and drops NaN or Inf with an `/as/error`.
@@ -62,14 +69,14 @@ Both sides must implement exactly this. Any change bumps `PROTOCOL_VERSION` in `
 
 The core emits expression events only when a value changes by at least `EXPR_SEND_EPS_W` (0.01, depth and w) or `EXPR_SEND_EPS_ST` (0.02 st, bend), at most one of each per frame. A spring-back to exactly 0 is always sent. Wobble and tempo are sent on any change.
 
-Ordering: messages from one frame are sent in event order. Use one OSC bundle (immediate time tag) if TD's OSC Out DAT supports it; otherwise send them as consecutive messages in that order (localhost UDP keeps order in practice). The engine tolerates a pan arriving just after its pluck.
+Ordering: messages from one frame go in event order, in one bundle stamped with the frame's send time + `OSC_LATENCY_MS` (**Timing** above). If TD's OSC Out DAT cannot set a time tag, `osc_protocol.py` builds the bundle bytes and TD sends them over UDP (Phase 3). The engine tolerates a pan arriving just after its pluck.
 
 ## B.4 Example (one string's life, then the expression)
 See [REF-D04](../refs/diagrams/REF-D04_osc_sequence.png).
 
 ```
-TD → /as/hello 1
-SC → /as/ready 1 "electric_B_per_string" 48000
+TD → /as/hello 2
+SC → /as/ready 2 "electric_B_per_string" 48000
 TD → /as/string/new 7 62.0 0.10 0.27
 TD → /as/string/mute 7 0.035          (finger caught it; silent so no-op)
 TD → /as/string/pluck 7 0.31 0.72     (snap)

@@ -50,8 +50,8 @@ COBRA wants an **actual instrument with soul and personality**, not a visual eff
 |---|---|---|
 | TouchDesigner | **2025 Official, build 2025.32460 or newer** | POPs (Particle POP) available. Python 3.11. |
 | MediaPipe plugin | torinmb/mediapipe-touchdesigner, **latest release.zip** (v0.5.x at time of writing) | Hand tracking only, 2 hands, camera flip ON. Phase 2 records whether it gives z (depth) per landmark. |
-| SuperCollider | **3.13.0** (universal macOS build) | 3.14.x allowed **only** if the Phase 0 doctor passes with sc3-plugins (DEC-08). |
-| sc3-plugins | **3.13.0** (universal macOS build) | Needed for `DWGPlucked2` and `JPverb`. Everything else the voice uses (`BHiPass4`, `BPeakEQ`, `BBandPass`, `DetectSilence`, `RandID`) is core SC. On macOS remove quarantine (Phase 0). |
+| SuperCollider | **3.14.1** (universal macOS build) | DEC-24: 3.13's scsynth starves its own command thread on macOS. The doctor requires 3.14.1 or a later 3.14.x. |
+| sc3-plugins | **3.13.0** (universal macOS build; works with SC 3.14, plugin interface unchanged) | Needed for `DWGPlucked2` and `JPverb`. Everything else the voice uses (`BHiPass4`, `BPeakEQ`, `BBandPass`, `DetectSilence`, `RandID`) is core SC. On macOS remove quarantine (Phase 0). |
 | Python for tools/tests | 3.11 in `.venv` | `airstrings` core uses **stdlib + numpy only** (both ship with TD). |
 | Primary machine | MacBook Pro M1 Pro, 16 GB | Secondary: Asus TUF A15 (RTX 3050), Windows. |
 | Camera | 1280×720, **60 fps if the webcam supports it**, else 30 | 60 fps cuts about 15 ms of latency. |
@@ -155,7 +155,7 @@ B1–B5 and B7 come from measuring the reel (Appendix A) and define "like the re
 | `expression.py` | Growl, whammy, wobble, tempo | `ExpressionState(growl_depth, growl_w, bend_st, wobble_on, wobble_div, tempo_bpm)`, `ExpressionEngine(config)` with `.update(posed: dict[Role, HandState \| None], t) -> tuple[ExpressionState, list[Event]]`, `.handle_key(key) -> list[Event]`, `.resync_events() -> list[Event]` |
 | `interaction.py` | Roles, modes, orchestration | `Role` (FREE, PINCH_FREE, GRAB, GROWL, WHAMMY, WOBBLE, HOLD), `InteractionEngine(config).update(hands, t) -> FrameResult(events, render_state)`; `.handle_key(key) -> list[Event]`; `.resync_events() -> list[Event]` |
 | `events.py` | Event types (frozen dataclasses) | `StringCreated, StringMoved, StringRetuned, StringDeleted, AllCleared, StringMuted, StringPlucked, PreviewChanged, PreviewCleared, CreateRefused, RoleChanged, GrowlChanged, BendChanged, WobbleChanged, TempoChanged` |
-| `osc_protocol.py` | Events → OSC | `PROTOCOL_VERSION = 1`, `events_to_osc(events, strings_state) -> list[tuple[str, list]]` |
+| `osc_protocol.py` | Events → OSC | `PROTOCOL_VERSION = 2`, `events_to_osc(events, strings_state) -> list[tuple[str, list]]` |
 | `render_state.py` | What to draw | `RenderState` (string rows, bends, sag, vibrations, spark bursts, hands with roles, expression); `Vibration` integrator; `halo_gain(depth, w_eff, config)` |
 | `td_adapter.py` | **Only** TD-touching file (thin, untested) | `read_hands(source_op) -> list[RawHand]` (live or replay), `hands_to_tables(states, dat)`, `write_tables(render_state, dats)`, `send_osc(oscout, messages)`, `read_fx_state(chop) -> tuple[float, float, float, float] \| None` |
 | `supervisor.py`, `scales.py` | Engine auto-start; scale options (Phase 5) | `EngineSupervisor`, `SCALES` |
@@ -214,7 +214,7 @@ Phases 1 and 2 can run in parallel after G0. **A phase is done only when its gat
 | DEC-05 | Instrument logic lives in the pure-Python `airstrings` package, unit-tested outside TD; TD networks stay thin. | Claude | Final |
 | DEC-06 | Delete = drag an end onto the other end (L < L_MIN) and release; **C** clears all; **Z** deletes the newest. Not in the reel. | Claude | Proposed, COBRA may change |
 | DEC-07 | Glow colour cycles through the palette per pluck (the reel shows no note mapping). Expression changes sag, halo width and intensity, never the hue. | Claude | Proposed |
-| DEC-08 | Pin SC 3.13.0 + sc3-plugins 3.13.0 (known-compatible universal builds). | Claude | Final |
+| DEC-08 | Pin SC 3.13.0 + sc3-plugins 3.13.0 (known-compatible universal builds). | Claude | Superseded by DEC-24 (SC 3.14.1; sc3-plugins stay 3.13.0) |
 | DEC-09 | Webcam at 1280×720, 60 fps if supported. | Claude | Final |
 | DEC-10 | Pluckers = index fingertips of FREE hands; thumbs never pluck; posed and pinching hands never pluck. | Claude (from the reel) | Final |
 | DEC-11 | Visual vibration runs at 8–14 Hz (readable), not audio frequency; amplitude and decay come from the pluck. | Claude | Final |
@@ -223,12 +223,14 @@ Phases 1 and 2 can run in parallel after G0. **A phase is done only when its gat
 | DEC-14 | Wobble is locked to an engine beat clock (default 150 BPM, `[` / `]` ±5, 60–200). A new rate starts on the next beat. The LFO is 0 on every beat. | Claude | Proposed |
 | DEC-15 | Whammy is global (every ringing string and new plucks, like a real bar): −48 st per frame width, −12 … +2 st, spring-back on release or hand loss. | Claude | Proposed |
 | DEC-16 | Picking dynamics: force drives each string's amp. Force ≥ 0.85 = the approved tone; softer plucks clean up (13 dB quieter at force 0.1, measured). | Claude (measured) | Proposed |
-| DEC-17 | Growl makeup +5 dB. In the approved audition the growl ran about 5 LU under the plain guitar and the wobble section 10 LU under the riff; now the growl averages −0.1 LU vs bypass. | Claude (measured) | Proposed, **COBRA to confirm by ear** (`reference_engine_electric_B.wav`) |
+| DEC-17 | Growl makeup +5 dB. In the approved audition the growl ran about 5 LU under the plain guitar and the wobble section 10 LU under the riff; now the growl averages −0.1 LU vs bypass. Live take: growl +0.4 LU vs plain playing. | Claude (measured); confirmed by COBRA, 2026-12-09 (G1) | Final |
 | DEC-18 | The mute/choke gate sits after the amp (35 ms / 8 ms). Without it, a high-gain mute takes far longer than 60 ms. | Claude (measured) | Final |
 | DEC-19 | Limiter lookahead 2 ms (4 ms delay) instead of v1's 10 ms (20 ms delay, which alone would have broken the latency budget). | Claude (measured) | Final |
 | DEC-20 | Voices free themselves (`DetectSilence`, −100 dBFS for 0.25 s); measured lifetimes 3.8 s (A♭6) to 12 s (E♭2). | Claude (measured) | Final |
 | DEC-21 | Register unchanged: the reel's rule already puts a full-width string at E♭2, a drop-tuned metal register. | Claude | Proposed |
 | DEC-22 | G0 "OSC (TD)" passes when all pings return and the average round trip is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). TD runs OSC In DAT callbacks once per frame, so the TD figure is frame-bound (measured 16.65 ms = one frame); the < 5 ms transport limit stays on the doctor row (measured 0.06–0.20 ms). | COBRA | Final |
+| DEC-23 | TD → SC messages go in OSC bundles stamped send time + `OSC_LATENCY_MS` (30 ms), and the engine plays each at its stamp (protocol v2). Unstamped, scsynth's command path added 11 ms typical and up to 0.6 s under load, which smeared plucks and merged chugs (G1 timing diagnosis). Stamped, the typical event lands exactly. Stalls longer than the latency (0.07–0.76 s at load average 17–27) still land late, so G1 checks live timing on a quiet machine: one TouchDesigner, the repo's `out/` excluded from Spotlight, nothing heavy in the background (COBRA chose this over a longer latency). | COBRA | Final |
+| DEC-24 | SuperCollider **3.14.1** instead of 3.13.0; sc3-plugins stay 3.13.0. On macOS, 3.13.0's scsynth puts its UDP command and reply threads at priority 0 (`asioFunction` → `nova::thread_set_priority`; confirmed with `taskinfo`, G1 `scsynth_threads.txt`), so any busy app delayed commands by 12 ms to 1.8 s, and G1's live timing passed 2 of 5 on a quiet machine. 3.14.1 keeps the default priority: 5 of 5, no late bundles. Its UGen initialization fixes (`EnvGen`, `IEnvGen`, `Phasor`) shift the renders slightly: 25 of 50 metrics move more than 0.03 from `calibration.json` (loudness ±0.13 LU, decays and mute drops up to +2.6 dB), and every G1 threshold still passes. | COBRA | Final |
 
 New decisions go here with an ID, and COBRA approves any change to a decision marked Final.
 

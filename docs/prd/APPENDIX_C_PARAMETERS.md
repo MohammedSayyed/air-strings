@@ -196,3 +196,4 @@ Tune *design* and *model* values in Phase 5.
 | TEMPO_MIN / TEMPO_MAX | 60 / 200 | BPM | design | — | |
 | EXPR_SEND_EPS_W | 0.01 | — | design | — | minimum depth or w change worth sending |
 | EXPR_SEND_EPS_ST | 0.02 | st | design | — | minimum bend change worth sending (0 always sent) |
+| OSC_LATENCY_MS | 30 | ms | COBRA | 20–60 | every TD → SC message goes in a bundle stamped send time + this; the engine plays it at the stamp (DEC-23). Longer absorbs more command-path delay and adds that much to every gesture |
