@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
 
-**Status: not green.** Every check passes except the new live timing check (DEC-23). On this loaded Mac it failed 3 of 7 runs, because scsynth's command thread stalls longer than the 30 ms stamp (question 3). Waiting for COBRA on questions 1–3. The full suite's last run: 88 passed, 1 skipped.
+**Status: not green yet. Two things are pending:** COBRA's listening check (question 1), and the live timing check run 5 times in a row on a quiet machine (question 3, option (a)). Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; live timing is checked on a quiet machine with the 30 ms stamp. Every other check passes; the full suite's last run: 88 passed, 1 skipped.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -12,7 +12,7 @@
 | Live API | `.venv/bin/pytest tests/sc/test_osc_api.py tests/sc/test_engine_ports.py tests/test_osc_phrase.py -q` → `pytest_osc_api.txt` | PASS | 31 passed, 1 skipped (the LAN test, see deviation 10); 0 `FAILURE` lines in the sclang log. Protocol v2. Tests are latency-tolerant (deviation 2). |
 | Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | avgCPU 8.0 % at 24 voices (< 35 %), 22.4 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.4 s (≤ 20 s). |
 | Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.21 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). Neither number covers scsynth's command path; Live timing does. |
-| Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q` → `pytest_live_timing.txt`; `timing_diagnosis_*.txt` | **FAIL, 3 of 7 runs** | When it passes, every pluck lands within ±15 ms and the chug gaps are ≥ 30 dB. The evidence run failed: scsynth took stamped bundles 0.48–0.76 s past their stamps, so the 3.3 s pluck landed at 3.49 s and the chugs merged. The other two failures: a mute 68 ms late (chug gap 17.6 dB), and a 0.38 s stall over the chugs. All runs were at load average 17–21 (question 3). |
+| Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`, 5 runs in a row on a quiet machine (one TouchDesigner, the repo's `out/` excluded from Spotlight, nothing heavy in the background) → `pytest_live_timing.txt`; `timing_diagnosis_*.txt` | **pending: quiet-machine run** | On today's busy machine (load average 17–21, Spotlight indexing) it passed 5 of 8 runs. When it passes, every pluck lands within ±15 ms and the chug gaps are ≥ 30 dB. The 3 failures were scsynth stalls past the 30 ms stamp: a mute 68 ms late (chug gap 17.6 dB), 0.38 s, and 0.48–0.76 s (the run in `pytest_live_timing.txt`). |
 | Listening | `live_electric_B.wav` (re-recorded, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` and `audition_electric_B_amp_per_string.wav` | pending | COBRA (questions 1 and 2) |
 | Evidence | `docs/gates/G1/` | PASS | pytest logs, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt` and `_30ms.txt` (+ `timing_diagnosis.py`) |
 | Sign-off | COBRA | pending | |
@@ -102,6 +102,8 @@
    | The audition you picked | −6.2 LU (−21.0 vs −14.8) |
 
    With the makeup, the growl holds the plain level. Without it (×1), the growl drops about 5 dB, close to your pick.
+
+   **Decided (COBRA, 2026-12-09): keep the +5 dB makeup.** DEC-17 is Final in the brief.
 3. **scsynth's command delay: cause found. The 30 ms stamps hide most of it, but not all.**
    - **Where the delay is:**
      - Python's sends wake 3–10 ms late (timer coalescing).
@@ -133,6 +135,8 @@
      - (c) Chase the thread priority: the root check, then a patched scsynth or supernova.
 
      I recommend (a) plus the root check.
+
+   **Decided (COBRA, 2026-12-09): option (a).** `OSC_LATENCY_MS` stays 30 ms. The PRD's G1 row now says: 5 runs in a row pass on a quiet machine. The test's failure message gives the load average and scsynth's `late` reports. The root check (`sudo taskinfo --threads <scsynth pid>`) is optional, for the record.
 
 ## Sign-off
 - [ ] COBRA has listened (question 1), decided DEC-17 (question 2), chosen how to handle the remaining stalls (question 3), and approves this gate. Signature / date:
