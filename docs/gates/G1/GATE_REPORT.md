@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.14.1 (DEC-24; 3.13.0 until the upgrade) with sc3-plugins 3.13.0 · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
 
-**Status: not green yet. One thing is pending:** COBRA's re-listen to the live take recorded on SuperCollider 3.14.1 (question 1), then sign-off. Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; DEC-23 stamps OSC at 30 ms; DEC-24 moves to SuperCollider 3.14.1. On 3.14.1, live timing passed 10 of 10 runs (two sets of five), and every other check passes. The full suite's last run on 3.14.1: 91 passed, 1 failed. The failure was the marginal no-pop test (deviation 15), which passed on its re-run.
+**Status: GREEN, waiting for COBRA's sign-off.** Every check passes on SuperCollider 3.14.1, and COBRA has re-listened to the 3.14.1 take: same instrument. Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; DEC-23 stamps OSC at 30 ms; DEC-24 moves to SuperCollider 3.14.1. Live timing passed 10 of 10 runs. The full suite's last run on 3.14.1: 91 passed, 1 failed. The failure was the marginal no-pop test (deviation 15), which passed on its re-run.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -13,7 +13,7 @@
 | Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | On 3.14.1: avgCPU 12.5 % at 24 voices (< 35 %), 21.4 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.2 s (≤ 20 s). |
 | Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.00 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). Neither number covers scsynth's command path; Live timing does. |
 | Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`, 5 runs in a row → `pytest_live_timing.txt` (from `live_timing_runs.py`) | **PASS: 5 of 5 on 3.14.1** | No scsynth bundle late in any run; load average 3.6–4.3. The pre-upgrade test on 3.14.1 also passed 5 of 5, at load average 9–13 (`pytest_live_timing_sc3141.txt`). On 3.13.0 the quiet-machine run passed 2 of 5 (`pytest_live_timing_sc3130.txt`), with stalls of 12 ms to 1.8 s; see question 3. |
-| Listening | `live_electric_B.wav` (re-recorded on 3.14.1, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` | **pending: re-listen** | COBRA called the 3.13.0 take the same instrument on 2026-12-09 and kept DEC-17. 3.14.1 shifts the renders slightly (DEC-24), so the take was re-recorded for a second listen (question 1). |
+| Listening | `live_electric_B.wav` (re-recorded on 3.14.1, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` | PASS | COBRA, 2026-12-09: the 3.13.0 take and then the 3.14.1 take are both the same instrument. DEC-17 confirmed (+5 dB makeup kept). |
 | Evidence | `docs/gates/G1/` | PASS | pytest logs, `doctor.txt`, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt`, `_30ms.txt` and `_30ms_sc3141.txt` (+ `timing_diagnosis.py`), `pytest_live_timing*.txt` (+ `live_timing_runs.py`), `scsynth_threads.txt` |
 | Sign-off | COBRA | pending | |
 
@@ -104,6 +104,8 @@
    **Decided (COBRA, 2026-12-09): same instrument** (the 3.13.0 take).
 
    **Re-listen requested:** DEC-24 moved the engine to SuperCollider 3.14.1, which shifts the renders slightly (Measurements). `live_electric_B.wav` is now the 3.14.1 take. Is it still the same instrument as `reference_engine_electric_B.wav`?
+
+   **Decided (COBRA, 2026-12-09): same instrument** (the 3.14.1 take).
 2. **DEC-17: the growl makeup (+5 dB, ×1.78).** Confirm or change it, against `audition_electric_B_amp_per_string.wav`, the version you picked. Growl spans (depth > 0.5, 9.85–12.8 s and 13.0–17.45 s), measured against the same file's plain playing (0.2–3.4 s):
 
    | File | Growl vs plain playing |
