@@ -1,0 +1,29 @@
+scsynth 3.13.0 thread priorities on the M1 Pro, 2026-12-09 (G1 question 3)
+
+Engine: sclang sc/engine/main.scd, scsynth pid 64329, idle. Priorities from `sudo taskinfo --threads 64329` (run by COBRA);
+each thread's job from `sample 64329 1` (stack of the same thread ID).
+
+thread ID          job (from its stack)                                    policy            base priority
+0x7b9f97 8101783   main thread (World_WaitForQuit, Cocoa run loop)         timeshare         46 (user-interactive)
+0x7b9fa7 8101799   com.apple.NSEventThread                                 timeshare         46
+0x7b9fa6/fa8/fac   pthread workers                                         timeshare         31 (default)
+0x7ba02f 8101935   SC_AudioDriver::RunThread (driver command thread)       timeshare          0  importance -31
+0x7ba052 8101970   SC_AudioDriver::RunThread -> udp_reply_func (replies)   timeshare          0  importance -31
+0x7ba054 8101972   caulk.messenger.shared:17                               timeshare         19 (utility)
+0x7ba055 8101973   caulk.messenger.shared:high                             round-robin       55
+0x7ba09e 8102046   com.apple.audio.IOThread.client (audio)                 real-time         97
+0x7ba0bf 8102079   com.apple.audio.IOThread.client (audio)                 real-time         97
+0x7ba0cc 8102092   asioFunction: boost::asio kqueue loop = UDP commands     timeshare          0  importance -31
+0x7ba0cd 8102093   semaphore wait                                          timeshare         31
+0x7ba354 8102740   pthread worker                                          timeshare         31
+
+Process: default policy timeshare, role TASK_BACKGROUND_APPLICATION (launched from VS Code), Low Power Mode off.
+
+Reading: the threads that receive commands (0x7ba0cc) and send replies (0x7ba052) run at base priority 0, the lowest a
+timeshare thread can have; any normal app (priority 31) on a busy core runs before them. That matches the stalls in
+timing_diagnosis_*.txt and pytest_live_timing.txt: stamped bundles reaching the server 12 ms to 1.8 s late while sclang
+forwarded them within 3 ms.
+
+Source: scsynth 3.13.0 SC_ComPort.cpp asioFunction calls nova::thread_set_priority(nova::thread_priority_interval().second)
+when NOVA_TT_PRIORITY_RT is not defined. 3.14.1 removed that call ("NB: on macOS we just keep the default thread
+priority"), so its UDP thread should run at the default 31.

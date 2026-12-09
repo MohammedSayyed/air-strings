@@ -124,7 +124,7 @@
      - the ManageEngine agent, up to 31 %;
      - `trustd`, up to 28 %;
      - the camera daemon, 16 % while the camera was on.
-   - **Likely mechanism (unconfirmed):** going by thread order, `ps -M` lists scsynth's UDP receive thread (`asioFunction`, found with `sample`) at priority 0, the lowest. If so, any busy core can starve it, which fits the stalls. Confirming needs root: `sudo taskinfo --threads <scsynth pid>`.
+   - **Mechanism, confirmed** (`scsynth_threads.txt`): `sudo taskinfo` shows scsynth 3.13.0's UDP command thread (`asioFunction`) and its reply thread at base priority **0**, the lowest a normal thread can have (the audio threads are real-time 97, ordinary threads 31). On a busy core, every normal app runs before them. The cause is in 3.13.0's source: `asioFunction` calls `nova::thread_set_priority(…)`. SuperCollider 3.14.1 removed that call ("on macOS we just keep the default thread priority").
    - **With 30 ms stamps:**
      - the typical event is exact (p50 0.0 ms);
      - the live timing test passed 4 of 7 runs at load 17–21;
@@ -139,6 +139,8 @@
      I recommend (a) plus the root check.
 
    **Decided (COBRA, 2026-12-09): option (a).** `OSC_LATENCY_MS` stays 30 ms. The PRD's G1 row now says: 5 runs in a row pass on a quiet machine. The test's failure message gives the load average and scsynth's `late` reports. The root check (`sudo taskinfo --threads <scsynth pid>`) is optional, for the record.
+
+   **Result of option (a):** the quiet-machine run passed 2 of 5 (`pytest_live_timing.txt`). **Proposal:** run the same five on SuperCollider 3.14.1, installed next to 3.13.0 and selected with `SCLANG`, after checking its threads with `ps -M`. If they pass, upgrade the project to 3.14.1 as a new DEC, after re-running the NRT metrics against `calibration.json` with the render cache cleared. 3.14's release notes say sc3-plugins 3.13 still work.
 
 ## Sign-off
 - [ ] COBRA has listened (question 1), decided DEC-17 (question 2), chosen how to handle the remaining stalls (question 3), and approves this gate. Signature / date:
