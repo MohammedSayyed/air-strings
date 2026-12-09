@@ -1,5 +1,5 @@
-# G0 evidence: the DEC-23 variants probe, as it ran (Execute DAT /project1/debug/rate_probe, deleted afterwards).
-"""G0 DEC-23 probe: tracking rate for baseline / overlays off / 960x540, 10 s each, starting once both
+# G0 evidence: the tracking variants probe (question 2), as it ran (Execute DAT /project1/debug/rate_probe, deleted afterwards).
+"""G0 tracking variants probe: tracking rate for baseline / overlays off / 960x540, 10 s each, starting once both
 hands are active. One row per TD frame goes to docs/gates/G0/td_tracking_variants.csv; the saved settings
 (overlays on, 1280x720) are restored at the end."""
 import csv

@@ -48,7 +48,7 @@
 ## Questions for COBRA
 1. **Decided: DEC-22 (COBRA, 2026-12-09).** OSC (TD) is limited by the frame, not the network. The OSC In DAT runs its callback when it cooks, once per frame, so every pong waits for the next frame: 16.65 ms against a 16.67 ms frame. The transport takes 0.06–0.20 ms, and TD → SC messages leave at once, so a pluck's sound is not delayed.
    - **Proposal:** "OSC (TD)" passes when all 20 pongs return and the average is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). The < 5 ms limit stays on the doctor's transport row.
-2. **Tracking: settled without DEC-23.** COBRA approved option (b). Three 10 s windows ran in one sitting (`td_tracking_variants.csv`, one row per TD frame):
+2. **Tracking: settled without changing the threshold.** (This proposal was never adopted. DEC-23 now names the OSC bundle-timestamp decision on the Phase 1 branch.) COBRA approved option (b). Three 10 s windows ran in one sitting (`td_tracking_variants.csv`, one row per TD frame):
 
    | Settings | Both hands in view | MediaPipe results | TD fps mean / min |
    |---|---|---|---|

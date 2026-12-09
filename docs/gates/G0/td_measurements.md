@@ -67,7 +67,7 @@ Not exercised: a busy camera or a denied camera permission. MediaPipe would then
 - `td_tracking_runs.csv`: the figures of both runs. Per-frame samples were not kept; a re-run should write them here.
 - `td_rtt_pings.csv`: the 20 round trips from step 3.
 
-## Tracking variants (DEC-23 option b, approved by COBRA)
+## Tracking variants (question 2, option b, approved by COBRA)
 
 A second probe (`td_rate_probe_variants.py`) ran three 10 s windows in one sitting, each starting once both hands were active. It restored 1280×720 with overlays on afterwards. `td_tracking_variants.csv` holds one row per TD frame.
 
