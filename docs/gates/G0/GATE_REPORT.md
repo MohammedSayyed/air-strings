@@ -1,0 +1,65 @@
+# Gate G0 report: Foundation
+
+**Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** 099.2025.33230 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** 72a987f (branch `phase-0-foundation`)
+
+**Status: not green yet.** Two rows miss their thresholds by the way TD and the camera work, not by a bug. Each needs a decision from COBRA (questions 1 and 2 below).
+
+## Result
+| Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
+|---|---|---|---|
+| Unit tests | `.venv/bin/pytest -q` → `pytest.txt` | PASS | 13 passed |
+| Doctor | `.venv/bin/python tools/doctor.py` → `doctor.txt` | PASS | all 6 rows PASS. Run with TD's `io/osc_in` off, because the doctor needs port 7401. |
+| Versions | `doctor.txt` + TD build via MCP `get_td_info` | PASS | TD 099.2025.33230 (≥ 2025.32460); SC 3.13.0; sc3-plugins 3.13.0; all eight classes resolve |
+| OSC (Python) | `doctor.txt` | PASS | avg 0.13 ms, p95 0.17 ms, 0 / 50 lost |
+| OSC (TD) | `debug/ping` × 20 → `td_measurements.md`, `td_rtt.png` | **FAIL** | 20 / 20 pongs, avg 16.65 ms = exactly one frame at 60 fps. See question 1. |
+| Tracking | `td_mediapipe_preview.png`, `td_measurements.md` | **FAIL** | Both hands tracked and landmarks drawn. Rate is 21.8–22.8 Hz against the ≥ 25 Hz threshold. See question 2. |
+| TD performance | `td_perform.png`, `td_measurements.md` | PASS | 59.7 fps mean (min 55.0) at 1280×720 with MediaPipe on |
+| Python path | reopen test via MCP, `td_measurements.md` | PASS (MCP) | After a reopen with the module and path cleared, `core/startup` re-imported `airstrings` 0.1.0. COBRA to check the textport line by eye. |
+| Sign-off | COBRA | pending | |
+
+## Measurements
+- OSC, Python ↔ sclang (doctor, 50 pings): avg 0.13 ms, p95 0.17 ms, 0 lost (`doctor.txt`). It was 0.06 / 0.11 ms with TD closed.
+- OSC from TD (20 pings, 10 frames apart): 20 / 20 back. Round trip avg 16.65 ms, min 16.55, max 16.82, p95 16.72; one frame is 16.67 ms (`td_measurements.md`).
+- Camera: the built-in FaceTime HD Camera delivers 30 fps at 1280×720 (60 requested). MediaPipe detect time is ~26 ms per result.
+- Tracking rate over 10 s: 22.8 Hz in run 1 (both hands in 73% of frames) and 21.8 Hz in run 2 (34%). These count raw MediaPipe results; `h1:wrist:x` changes agree (22.9 / 21.8 Hz).
+- TD: 59.7 fps mean, 55.0 min, 13.1 ms mean frame time, with MediaPipe on (run 2).
+- NRT render: 1 s DWGPlucked2 pluck, peak 1.41, all samples finite (`doctor.txt`).
+
+## Deviations from the PRD
+1. **MediaPipe plugin v0.6.1** instead of "v0.5.x at time of writing". COBRA asked for the better one, and v0.6.1 is the latest release:
+   - one hand model instead of two;
+   - stale frames dropped and the target fps enforced;
+   - the slowdown-to-1-fps bug fixed.
+2. **`echo.scd` takes an optional reply port** (default 7401, as in Appendix B). pytest uses a free port, so the tests run while TD holds 7401; the doctor still tests the real 7401.
+3. **The plugin toxes are not in git.** `MediaPipe.tox` is 187 MB, over GitHub's 100 MB limit. `td/toxes/README.md` gives the release URL and sha256.
+4. **Plugin COMP settings the PRD doesn't mention:**
+   - "Save Backup of External" is off on both plugin COMPs, so the .toe doesn't embed 187 MB; the .toe is 10 KB.
+   - "Reload Custom/Built-In Parameters" is off. Otherwise every start reloads the tox defaults, which turn all 8 detectors back on.
+   - `hand_tracking`'s Width/Height expressions read `parent().width`, which assumes a Container parent. `input` is a Base COMP as the PRD says, so they now read MediaPipe's resolution.
+5. **`core/startup` also applies `Config`.** After the PRD's three lines, it sets MediaPipe's max hands and target fps and `hand_tracking`'s max hands from `Config.max_hands` / `Config.fps_target`. CLAUDE.md bans numbers typed into TD, and no later phase defines this flow.
+6. **Typed values with no `Config` name:**
+   - the OSC ports, 57120 and 7401 (Appendix B protocol constants);
+   - `out_window`'s 1280×720 (PRD table).
+7. **TD's incremental save.** Saving makes TD write `AirStrings.N.toe` beside the project. `td/*.[0-9]*.toe` is git-ignored. I save `td/AirStrings.toe` by explicit path through MCP. A manual Ctrl+S in TD lands in `AirStrings.N.toe`; use Save As `td/AirStrings.toe` when a manual change should reach git.
+8. **Install method.** This machine's IPv6 route to PyPI is dead and IPv4 downloads crawl (~25 KB/s per connection), so the venv was installed offline. The wheelhouse holds the exact wheels and hashes `pip` resolved. On a normal network, the PRD's `pip install` line works as written.
+
+## Questions for COBRA
+1. **OSC (TD) is limited by the frame, not the network (proposed DEC-22).** The OSC In DAT runs its callback when it cooks, once per frame, so every pong waits for the next frame: 16.65 ms against a 16.67 ms frame. The transport takes 0.06–0.13 ms, and TD → SC messages leave at once, so a pluck's sound is not delayed.
+   - **Proposal:** "OSC (TD)" passes when all 20 pongs return and the average is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). The < 5 ms limit stays on the doctor's transport row.
+2. **Tracking is 21.8–22.8 Hz, under the 25 Hz threshold (proposed DEC-23).** The built-in camera gives 30 fps, and MediaPipe needs ~26 ms per result, so about 3 frames in 4 get a result. Both runs agree, whatever the number of hands. Options:
+   - (a) Accept ~22 Hz on the built-in camera and set the G0 threshold to 20 Hz. The PRD's risk table already accepts a 30 fps camera, and Phase 2's One Euro filter smooths between updates.
+   - (b) I measure two cheap variants while your hands are in view (~15 s each): MediaPipe's overlay drawing off, and 960×540 input. P0-R06 fixes 1280×720, so nothing changes without your OK.
+   - (c) An external camera that delivers 60 fps.
+
+   **Recommendation:** (b) first, then (a) if neither variant reaches 25 Hz.
+3. **`td_mediapipe_preview.png` shows you and the room.** It is committed on this local branch only. Keep it, or replace it with a crop of the hands?
+4. **Optional TD MCP update, 1.6.0 → 1.6.1.** The MCP server suggests it on every call. Everything here works on 1.6.0, and the component is a dev tool outside the repo. I'd leave it until a tool needs it.
+
+## How to try it
+1. With TD closed: `.venv/bin/pytest -q` and `.venv/bin/python tools/doctor.py`. Every row should PASS.
+2. Open `td/AirStrings.toe`. The textport (Alt+T) shows `airstrings 0.1.0`.
+3. From the repo root, run `/Applications/SuperCollider.app/Contents/MacOS/sclang sc/tools/echo.scd`. Then click `/project1/debug/ping`: `debug/rtt` shows the round trip and `io/osc_log` logs the pong.
+4. Hold your hands up. `/project1/input/MediaPipe` draws the landmarks.
+
+## Sign-off
+- [ ] COBRA has tried it and approves this gate. Signature / date:
