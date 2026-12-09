@@ -41,3 +41,12 @@ def test_classes_verdict_names_missing():
     ok, why = classes_verdict("DOCTOR_CLASS_MISSING DWGPlucked2\nDOCTOR_CLASS_MISSING JPverb\n")
     assert not ok and "DWGPlucked2" in why and "JPverb" in why
     assert classes_verdict("DOCTOR_CLASSES_OK\n")[0]
+
+
+def test_sc_render_loads_jpverb(tmp_path):
+    """PRD: DWGPlucked2 and JPverb must load and render. A Gatekeeper-blocked plugin only shows
+    when the render uses one of its UGens, so the doctor's graph must contain JPverb's too."""
+    r = run_sclang("sc/tests/doctor.scd", str(tmp_path / "doctor.wav"))
+    ugens = [line.split()[1:] for line in r.stdout.splitlines() if line.startswith("DOCTOR_RENDER_UGENS")]
+    assert ugens and {"DWGPlucked2", "JPverbRaw"} <= set(ugens[0])
+    assert "DOCTOR_RENDER_DONE" in r.stdout

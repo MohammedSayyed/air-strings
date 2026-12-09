@@ -42,7 +42,7 @@ def render_verdict(stdout: str, wav: pathlib.Path) -> tuple[bool, str]:
     peak = float(np.abs(x).max()) if x.size else 0.0
     if not np.isfinite(x).all() or peak <= 0.01:
         return False, f"render silent or non-finite (peak {peak:.3g}): {XATTR_FIX}"
-    return True, f"1 s DWGPlucked2 pluck, peak {peak:.2f}"
+    return True, f"1 s DWGPlucked2 pluck through JPverb, peak {peak:.2f}"
 
 
 def package_row() -> tuple[str, bool, str]:
