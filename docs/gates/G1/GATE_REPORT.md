@@ -142,5 +142,21 @@
 
    **Result of option (a):** the quiet-machine run passed 2 of 5 (`pytest_live_timing.txt`). **Proposal:** run the same five on SuperCollider 3.14.1, installed next to 3.13.0 and selected with `SCLANG`, after checking its threads with `ps -M`. If they pass, upgrade the project to 3.14.1 as a new DEC, after re-running the NRT metrics against `calibration.json` with the render cache cleared. 3.14's release notes say sc3-plugins 3.13 still work.
 
+   **SuperCollider 3.14.1 test** (COBRA approved the test, 2026-12-09). Installed next to 3.13.0 at `~/Applications/SuperCollider-3.14.1/`; checksum checked against GitHub; notarized. Selected with `SCLANG`; the project still uses 3.13.0.
+   - **Threads:** no scsynth thread runs at priority 0 any more. On 3.13.0 three did. The UDP and reply threads now run at the default 31.
+   - **Live timing:** **5 of 5 runs passed, with no late bundles** (`pytest_live_timing_sc3141.txt`). That was at load average 9–13, with TouchDesigner at 45–113 % and a VS Code helper at 137 %.
+   - **Timing diagnosis, stamped 30 ms** (`timing_diagnosis_30ms_sc3141.txt`, load average 12–16):
+
+     | Measure | 3.13.0 | 3.14.1 |
+     |---|---|---|
+     | Audio error | p95 63, worst 115 ms | p95 5, worst 5 ms |
+     | Late bundles | 11, by 16–447 ms | 0 |
+     | `/as/test/sync` round trip | p95 60, worst 552 ms | p95 16, worst 31 ms |
+
+   - **Sound:** this changes the numbers slightly (`metrics_sc3141.md`, renders in a scratch cache).
+     - All 36 NRT tone and expression tests still pass.
+     - 25 of 50 metrics now differ from `calibration.json` by more than 0.03: loudness ±0.13 LU, true peak up to 0.38 dB, 2 s decay and mute drops up to +2.6 dB, dynamics spreads up to +0.9 dB, whammy ramp +1.9 cents. Pitch and the wobble rates are unchanged.
+     - sclang's seeded random numbers are identical in both versions. The shift comes from 3.14's fixes to UGen initialization samples (`EnvGen`, which drives the 0.2–0.8 ms pick envelope; `IEnvGen`, the growl formants; `Phasor`, the beat clock), listed in its CHANGELOG.
+
 ## Sign-off
 - [ ] COBRA has listened (question 1), decided DEC-17 (question 2), chosen how to handle the remaining stalls (question 3), and approves this gate. Signature / date:

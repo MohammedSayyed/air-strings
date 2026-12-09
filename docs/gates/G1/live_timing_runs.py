@@ -8,12 +8,14 @@ import subprocess
 import sys
 
 from tools.nrt import ROOT
+from tools.sc_paths import find_sclang
 
 LOG = ROOT / "out" / "engine.log"
 RUNS = 5
 
 
 def main():
+    print(f"sclang: {find_sclang()}")
     passed = 0
     for i in range(1, RUNS + 1):
         load = os.getloadavg()
