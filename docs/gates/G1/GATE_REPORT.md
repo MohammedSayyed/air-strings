@@ -2,18 +2,19 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
 
-**Status: every automated check passes. Waiting for COBRA's listening sign-off and DEC-17 (questions 1 and 2).**
+**Status: not green.** Every check passes except the new live timing check (DEC-23). On this loaded Mac it failed 3 of 7 runs, because scsynth's command thread stalls longer than the 30 ms stamp (question 3). Waiting for COBRA on questions 1–3. The full suite's last run: 88 passed, 1 skipped.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
 |---|---|---|---|
-| Tone metrics (NRT) | `.venv/bin/pytest tests/sc/test_render_metrics.py -q` → `pytest_render.txt` | PASS | 27 passed. Preset C's dynamics peak threshold is 8 dB, not 9 (deviation 1). |
+| Tone metrics (NRT) | `.venv/bin/pytest tests/sc/test_render_metrics.py -q` → `pytest_render.txt` | PASS | 28 passed (27 + the onset/cliff detectors, deviation 13). Preset C's dynamics peak threshold is 8 dB, not 9 (deviation 1). |
 | Expression metrics (NRT) | `.venv/bin/pytest tests/sc/test_expression_metrics.py -q` → `pytest_expression.txt` | PASS | 8 passed |
-| Live API | `.venv/bin/pytest tests/sc/test_osc_api.py tests/sc/test_engine_ports.py -q` → `pytest_osc_api.txt` | PASS | 28 passed, 1 skipped (the LAN test, see deviation 10); 0 `FAILURE` lines in the sclang log. Tests are latency-tolerant (deviation 2). |
-| Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | avgCPU 12.7 % at 24 voices (< 35 %), 24.2 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.8 s (≤ 20 s). |
-| Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.73 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). **Neither number covers scsynth's command path:** `/as/ping` is answered by sclang alone, and the onset test is NRT. That path is ungated, and it is what lags on this Mac (question 3). |
-| Listening | `live_electric_B.wav` vs `docs/refs/audio/reference_engine_electric_B.wav` and `audition_electric_B_amp_per_string.wav` | pending | COBRA (questions 1 and 2) |
-| Evidence | `docs/gates/G1/` | PASS | pytest logs, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav` |
+| Live API | `.venv/bin/pytest tests/sc/test_osc_api.py tests/sc/test_engine_ports.py tests/test_osc_phrase.py -q` → `pytest_osc_api.txt` | PASS | 31 passed, 1 skipped (the LAN test, see deviation 10); 0 `FAILURE` lines in the sclang log. Protocol v2. Tests are latency-tolerant (deviation 2). |
+| Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | avgCPU 8.0 % at 24 voices (< 35 %), 22.4 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.4 s (≤ 20 s). |
+| Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.21 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). Neither number covers scsynth's command path; Live timing does. |
+| Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q` → `pytest_live_timing.txt`; `timing_diagnosis_*.txt` | **FAIL, 3 of 7 runs** | When it passes, every pluck lands within ±15 ms and the chug gaps are ≥ 30 dB. The evidence run failed: scsynth took stamped bundles 0.48–0.76 s past their stamps, so the 3.3 s pluck landed at 3.49 s and the chugs merged. The other two failures: a mute 68 ms late (chug gap 17.6 dB), and a 0.38 s stall over the chugs. All runs were at load average 17–21 (question 3). |
+| Listening | `live_electric_B.wav` (re-recorded, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` and `audition_electric_B_amp_per_string.wav` | pending | COBRA (questions 1 and 2) |
+| Evidence | `docs/gates/G1/` | PASS | pytest logs, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt` and `_30ms.txt` (+ `timing_diagnosis.py`) |
 | Sign-off | COBRA | pending | |
 
 ## Measurements
@@ -24,12 +25,27 @@
   - pitch error: +0.31 cents;
   - wobble rates exact.
   The exception, growl mean level vs off (−0.30 vs −0.14 LU), is a measurement difference: `segment_lufs` uses 0.4 s loudness blocks on that 3 s span, the reference script 0.2 s.
-- **Live engine, under a load average of 26** (`live_evidence.txt`):
-  - `/as/ping` RTT avg 1.73 ms, p95 5.02;
-  - CPU: 24 voices avgCPU 12.7 % (peak 15.7); 48 voices 24.2 % (peak 29.5);
-  - six probe notes free themselves within 13.8 s.
-- **Live recording:** `live_electric_B.wav` measures −17.73 LUFS and −2.94 dBTP. The reference target measures −17.99 LUFS and −3.26 dBTP. Live plucks are humanised without a seed, so a small difference is expected (PRD: unseeded renders measured −18.3 … −18.7).
-- **scsynth command delay** (`/as/test/sync` round trip): p50 12.6 ms, p95 38.5, max 495 in the evidence run. Earlier the same day: up to 200 ms median and 1.5 s worst. See question 3.
+- **Live engine** (`live_evidence.txt`, re-run after DEC-23):
+  - `/as/ping` RTT avg 1.21 ms, p95 2.10;
+  - `/as/test/sync` RTT p50 9.5 ms, p95 12.1, max 22.5 (a quiet moment; other runs reached 0.4–1.2 s);
+  - CPU: 24 voices avgCPU 8.0 % (peak 9.0); 48 voices 22.4 % (peak 27.8);
+  - six probe notes free themselves within 13.4 s.
+- **Live recording** (re-recorded with stamped timing, sample 0 = the phrase's t = 0):
+  - no `/as/error` during the take;
+  - the opening E♭2's onset is at 0.208 s, the same as the offline render (0.208 s); its pitch is +0.3 cents;
+  - chug gaps are 32.9–36.6 dB, against 34.7–36.1 dB offline;
+  - −18.51 LUFS and −4.15 dBTP. The reference measures −17.99 LUFS and −3.26 dBTP. Live plucks are humanised without a seed, and the PRD's unseeded renders measured −18.3 … −18.7;
+  - scsynth reported six bundles 1–14 ms past their stamps.
+- **Timing diagnosis** (`timing_diagnosis.py`; `timing_diagnosis_0ms.txt` unstamped, `timing_diagnosis_30ms.txt` stamped). Each takes `mute.json` three times and splits each event's error by layer:
+
+  | Layer | Unstamped (latency 0) | Stamped (30 ms) |
+  |---|---|---|
+  | Python send late (macOS timer coalescing) | p50 4.0, max 10.0 ms | p50 4.5, max 5.7 ms |
+  | Send → sclang handler | p50 0.4, max 2.9 ms | p50 0.3, max 3.3 ms |
+  | Audio vs offline render | p50 15.0, p95 34.7, max 64.0 ms | p50 **0.0**, p95 63.4, max 115 ms |
+  | scsynth command path | p50 10.6, max 54.2 ms | 11 bundles 16–447 ms past their stamp |
+
+  Load average was 17–19 during the takes. Unstamped runs earlier the same day put single plucks 0.2–0.6 s late and merged chugs.
 
 ## Deviations from the PRD
 1. **Preset C's dynamics test uses an 8 dB peak threshold** (COBRA, 2026-12-09). The reference engine itself measures 8.2 dB for C (`calibration.json`), so the PRD's 9 dB could never pass without changing C's sound. B keeps 9 dB, and both keep the 15 dB "later" threshold. The PRD's test block is updated to match.
@@ -38,7 +54,9 @@
    - find events in the audio itself (a held note in the pitch track, a cliff in the level);
    - take tempo and stream rates from the server's beat field.
 
-   The PRD's thresholds are unchanged. Two timing clauses are not asserted: growl "within 100 ms" and wobble minima "± 1 control block" (which a 60 Hz reply can't resolve). `/as/ready` keeps its "within 1 s", because sclang answers it without scsynth. **No G1 check gates scsynth's command latency** (see question 3). The wobble is checked more strictly instead: `w_eff` must equal the LFO computed from `beat` in every message, to within 0.01.
+   The PRD's thresholds are unchanged. Two timing clauses are not asserted: growl "within 100 ms" and wobble minima "± 1 control block" (which a 60 Hz reply can't resolve). `/as/ready` keeps its "within 1 s", because sclang answers it without scsynth. The wobble is checked more strictly instead: `w_eff` must equal the LFO computed from `beat` in every message, to within 0.01.
+
+   **Since DEC-23, timing is tested** in `tests/sc/test_live_timing.py` (deviation 11). With stamped commands, a recording can start exactly at a phrase's t = 0, so onsets are checked against phrase times. A command that reaches scsynth more than 30 ms late shows up as a late onset or a short chug gap.
 3. **Test-only API additions** (`AS_TEST=1` only, not in Appendix B):
    - `/as/test/sync` replies after `s.sync`;
    - `/as/test/kill_voices` frees the voices behind the voice manager's back, to make Review Focus 1's race deterministic;
@@ -53,18 +71,68 @@
 10. **Fixed after the branch review:**
     - The engine opens no audio input (`numInputs: 0`). An unused mic input can stop scsynth booting when its rate differs from the output's (Bluetooth headsets), and asks for microphone permission. Test: `test_engine_opens_no_audio_input`.
     - The OSC API accepts messages from 127.0.0.1 only (Appendix B), because sclang listens on every interface. Test: `test_messages_from_other_hosts_are_ignored`. **It skips on this Mac:** sclang never receives LAN-sourced packets here, though plain Python does, so something on this machine already filters them (probably the security agent). The fix matters on machines without that filter, such as the Windows laptop.
+11. **Stamped bundles, protocol v2** (DEC-23, COBRA, 2026-12-09).
+    - TD → SC messages go in bundles stamped send time + `OSC_LATENCY_MS`: 30 ms, new in Appendix C and `Config`.
+    - The engine sends every server command a handler makes with that same stamp (`~asAt` in `osc_api.scd`). Voice sets send their own bundle with the same stamp, so `/error -1` still covers only them.
+    - Plain messages and late bundles play at once, as before.
+    - `PROTOCOL_VERSION` goes from 1 to 2 in the engine, Appendix B, the brief and the Phase 3 PRD. The Phase 3 PRD also gets the bundle-sending requirement and a test for it.
+    - `tools/osc_phrase.py` sends this way, and `play(start=…)` makes a phrase's t = 0 sound at a chosen time.
+    - Test: `test_mute_phrase_plays_on_time_live`. With latency 0 it failed 3 of 3 takes (merged chugs; plucks 218 and 580 ms late; even the cleanest take +16 … +23 ms). With 30 ms see the Live timing row.
+12. **The first live take had no opening E♭2.**
+    - `audition.json` puts that note on string 0. Appendix B ids are positive, so the engine answered `/as/error`, and `osc_phrase` never read the reply.
+    - `osc_phrase` now sends phrase id + 1 (`tests/test_osc_phrase.py`), and `live_evidence.py` prints any `/as/error` during the take.
+    - The fixtures stay verbatim, because their ids seed the NRT renders.
+13. **More test-only API and tools:**
+    - `/as/test/timing i` logs `AS_RX <address> <ms after the stamp>` for each command that reaches sclang (`test_timing_log_reports_when_commands_reach_sclang`).
+    - A stamped `/as/test/record` starts at its stamp, so sample 0 is that time. The engine prints `AS_REC_LATE` if the file wasn't ready by then.
+    - `tools/audio_metrics` gained `onsets` and `cliffs`. `test_onset_and_cliff_detectors_on_exact_timing` pins them on the offline render, where they read +3 … +9 ms (onsets) and +15 … +20 ms (cliffs) late.
 
 ## Questions for COBRA
-1. **Listening sign-off (P1-R14).** Please play `docs/gates/G1/live_electric_B.wav` against `docs/refs/audio/reference_engine_electric_B.wav` (the target). Is it "the same instrument"? The NRT renders are numerically identical to the reference (`metrics.md`). The live take adds unseeded humanising and live timing.
-2. **DEC-17: the growl makeup (+5 dB, ×1.78).** Confirm or change it, against `audition_electric_B_amp_per_string.wav`, the version you picked. That audition has the growl about 5 LU lower.
-3. **scsynth's command delay on this Mac.** Commands pass through scsynth's ordinary-priority network thread, which starves under load:
-   - **Measured:** median 12–200 ms, worst 0.5–1.5 s, versus under 1 ms on an idle machine.
-   - **Causes:** the load average was 16–28 all day. The biggest users were TouchDesigner (Phase 2), a ManageEngine security agent, `trustd` and Spotlight. The eqMac virtual output device made it 3–4× worse; you quit eqMac.
-   - **Already changed:** `NSAppSleepDisabled` is set for `net.sourceforge.supercollider`, with your approval. It helped a little.
-   - **Effect:** none on the NRT metrics or on G1's gates. Phase 5's latency budget (gesture → sound ≤ 100 ms) can't be met under this load, though.
-   - **Not gated in G1:** `/as/ping` (the G1 latency row) is answered by sclang alone, so it can't see this delay. The only data are the reported `/as/test/sync` round trips in `live_evidence.txt`.
-   - **Proposal:** before Phase 5, measure the `/as/test/sync` round trip with eqMac off and background load closed, and make it a gate (for example p95 < 10 ms). If spikes remain on a quiet machine, look at the security agent first.
-   - Should anything else happen now?
+1. **Listening sign-off (P1-R14).** Please play `docs/gates/G1/live_electric_B.wav` against `docs/refs/audio/reference_engine_electric_B.wav` (the target). Is it "the same instrument"?
+   - The take was re-recorded on 2026-12-09 with stamped timing.
+   - The earlier take lacked the opening E♭2 (deviation 12), and its chugs ran together.
+   - This one opens with the E♭2 at 0.208 s, like the reference, and its chugs stop like the offline render's.
+   - The NRT renders are numerically identical to the reference (`metrics.md`).
+2. **DEC-17: the growl makeup (+5 dB, ×1.78).** Confirm or change it, against `audition_electric_B_amp_per_string.wav`, the version you picked. Growl spans (depth > 0.5, 9.85–12.8 s and 13.0–17.45 s), measured against the same file's plain playing (0.2–3.4 s):
+
+   | File | Growl vs plain playing |
+   |---|---|
+   | Live take | +0.4 LU (−20.7 vs −21.1 LUFS) |
+   | Reference engine | +0.5 LU (−20.2 vs −20.7) |
+   | The audition you picked | −6.2 LU (−21.0 vs −14.8) |
+
+   With the makeup, the growl holds the plain level. Without it (×1), the growl drops about 5 dB, close to your pick.
+3. **scsynth's command delay: cause found. The 30 ms stamps hide most of it, but not all.**
+   - **Where the delay is:**
+     - Python's sends wake 3–10 ms late (timer coalescing).
+     - sclang handles each command within 3 ms of the send (p95 1.5 ms).
+     - The delay is in scsynth, between sclang's send and the server's scheduler. sclang forwarded every stamped command within 3.3 ms, and scsynth itself reported those bundles 16–447 ms past their stamps.
+     - `/as/ping` (sclang only) stayed under 9 ms while `/as/test/sync` (through scsynth) reached 0.4–1.2 s.
+   - **The machine during the takes:**
+     - load average 12–27 on 10 cores;
+     - Low Power Mode off;
+     - App Nap off (scsynth also disables it itself).
+   - **Biggest CPU users:**
+     - TouchDesigner, 47–116 %, and once two instances;
+     - Spotlight: `mds_stores` up to 80 %, plus several `mdworker_shared`. It indexes the WAVs the tests write inside the repo;
+     - WindowServer, about 40–47 %;
+     - VS Code, 25–40 %;
+     - the ManageEngine agent, up to 31 %;
+     - `trustd`, up to 28 %;
+     - the camera daemon, 16 % while the camera was on.
+   - **Likely mechanism (unconfirmed):** going by thread order, `ps -M` lists scsynth's UDP receive thread (`asioFunction`, found with `sample`) at priority 0, the lowest. If so, any busy core can starve it, which fits the stalls. Confirming needs root: `sudo taskinfo --threads <scsynth pid>`.
+   - **With 30 ms stamps:**
+     - the typical event is exact (p50 0.0 ms);
+     - the live timing test passed 4 of 7 runs at load 17–21;
+     - the three failures were one mute 68 ms past its stamp (17.6 dB chug gap), a 0.38 s stall, and a 0.48–0.76 s stall;
+     - one diagnosis take had stalls of 0.26–0.45 s;
+     - stalls that long can't be absorbed by any latency short enough to play through.
+   - **Options:**
+     - (a) Keep 30 ms and make G1's live timing a quiet-machine check: one TouchDesigner, the repo's `out/` excluded from Spotlight (System Settings → Spotlight → Privacy), nothing heavy in the background.
+     - (b) Raise `OSC_LATENCY_MS` toward 60 ms. That absorbs mid-size stalls, and adds that much to every gesture.
+     - (c) Chase the thread priority: the root check, then a patched scsynth or supernova.
+
+     I recommend (a) plus the root check.
 
 ## Sign-off
-- [ ] COBRA has listened (question 1), decided DEC-17 (question 2), and approves this gate. Signature / date:
+- [ ] COBRA has listened (question 1), decided DEC-17 (question 2), chosen how to handle the remaining stalls (question 3), and approves this gate. Signature / date:

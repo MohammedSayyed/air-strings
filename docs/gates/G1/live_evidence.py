@@ -8,10 +8,13 @@ import time
 import numpy as np
 
 from tests.sc.conftest import Engine
+from tools import nrt
+from tools.audio_metrics import chug_gaps_db, loudness_lufs, onsets, pitch_cents_error, true_peak_dbtp
 from tools.nrt import PHRASES, ROOT
-from tools.osc_phrase import play
+from tools.osc_phrase import LATENCY, play
 
 OUT = ROOT / "docs" / "gates" / "G1"
+CHUGS = [[1.5, 1.7, 1.9, 2.1], [3.1, 3.3]]   # audition.json: string 1 plucked, muted 0.11 s later, re-plucked 0.2 s on
 
 
 def pct(v):
@@ -61,12 +64,26 @@ def main():
         print(f"voice lifetime: six probe notes -> 0 voices after {time.monotonic() - t0:.1f} s")
 
         e.reset()
-        e.record(OUT / "live_electric_B.wav")
-        play(PHRASES / "audition.json", preset="electric_B_per_string")
+        n_lines = len(e.proc.lines)
+        m = e.mark()
+        at = time.time() + 1.0
+        e.record(OUT / "live_electric_B.wav", at=at)          # sample 0 = the phrase's t = 0 (DEC-23)
+        play(PHRASES / "audition.json", preset="electric_B_per_string", start=at)
         e.sync()
         time.sleep(1.0)
-        e.stop()
-        print("live recording: docs/gates/G1/live_electric_B.wav (audition.json, preset B, live engine)")
+        x = e.stop()
+        lates = [ln.split()[1] for ln in list(e.proc.lines)[n_lines:] if ln.startswith("late ")]
+        ref = nrt.render("electric_B_per_string", "full", "audition", nrt.TEST_SEED)
+        print("live recording: docs/gates/G1/live_electric_B.wav (audition.json, preset B, live engine, stamped "
+              f"{LATENCY * 1000:.0f} ms)")
+        print(f"  /as/error during the take: {e.errors(m) or 'none'}")
+        print(f"  scsynth late bundles: {', '.join(f'{float(v) * 1000:.0f} ms' for v in lates) or 'none'}")
+        print(f"  first onset {onsets(x)[0]:.3f} s (offline render {onsets(ref)[0]:.3f} s); pitch over 0.3-1.2 s: "
+              f"E♭2 {pitch_cents_error(x, 0.3, 1.2, 39):+.1f} cents")
+        for chugs in CHUGS:
+            print(f"  chug gaps at {chugs}: live {[round(g, 1) for g in chug_gaps_db(x, chugs)]} dB, "
+                  f"offline {[round(g, 1) for g in chug_gaps_db(ref, chugs)]} dB")
+        print(f"  loudness {loudness_lufs(x):.2f} LUFS, true peak {true_peak_dbtp(x):.2f} dBTP")
     finally:
         e.close()
 

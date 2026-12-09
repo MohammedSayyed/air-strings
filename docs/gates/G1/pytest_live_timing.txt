@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_mute_phrase_plays_on_time_live ______________________
+
+fresh = <sc.conftest.Engine object at 0x10bf4a850>
+tmp_path = PosixPath('/private/var/folders/r8/x0y3241n6qz_qd2xyvghfm240000gp/T/pytest-of-mohammedfarooquesayyed/pytest-46/test_mute_phrase_plays_on_time0')
+
+    def test_mute_phrase_plays_on_time_live(fresh, tmp_path):
+        events = json.loads((PHRASES / "mute.json").read_text())["events"]
+        at = time.time() + LEAD
+        fresh.record(tmp_path / "mute.wav", at=at)
+        play(PHRASES / "mute.json", start=at)
+        fresh.sync()
+        x = fresh.stop()
+    
+        want = [e["t"] for e in events if e["op"] == "pluck"]
+        got = onsets(x)
+>       assert len(got) == len(want), f"onsets {got} for plucks at {want}"
+E       AssertionError: onsets [0.308, 1.804, 3.493, 5.914] for plucks at [0.3, 1.8, 3.3, 5.0, 5.2, 5.4, 5.6]
+E       assert 4 == 7
+E        +  where 4 = len([0.308, 1.804, 3.493, 5.914])
+E        +  and   7 = len([0.3, 1.8, 3.3, 5.0, 5.2, 5.4, ...])
+
+tests/sc/test_live_timing.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED tests/sc/test_live_timing.py::test_mute_phrase_plays_on_time_live - As...
+1 failed in 15.89s
