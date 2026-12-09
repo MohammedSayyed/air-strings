@@ -1,42 +1,38 @@
 # Gate G1 report: Sound engine
 
-**Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
+**Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.14.1 (DEC-24; 3.13.0 until the upgrade) with sc3-plugins 3.13.0 · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
 
-**Status: not green.** The live timing check failed its quiet-machine run: 2 of 5 passed (question 3). Decided 2026-12-09: the live take is the same instrument (question 1); DEC-17 keeps the +5 dB makeup; live timing is checked on a quiet machine with the 30 ms stamp. Every other check passes; the full suite's last run: 88 passed, 1 skipped.
+**Status: not green yet. One thing is pending:** COBRA's re-listen to the live take recorded on SuperCollider 3.14.1 (question 1), then sign-off. Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; DEC-23 stamps OSC at 30 ms; DEC-24 moves to SuperCollider 3.14.1. On 3.14.1, live timing passed 10 of 10 runs (two sets of five), and every other check passes. The full suite's last run on 3.14.1: 91 passed, 1 failed. The failure was the marginal no-pop test (deviation 15), which passed on its re-run.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
 |---|---|---|---|
-| Tone metrics (NRT) | `.venv/bin/pytest tests/sc/test_render_metrics.py -q` → `pytest_render.txt` | PASS | 28 passed (27 + the onset/cliff detectors, deviation 13). Preset C's dynamics peak threshold is 8 dB, not 9 (deviation 1). |
-| Expression metrics (NRT) | `.venv/bin/pytest tests/sc/test_expression_metrics.py -q` → `pytest_expression.txt` | PASS | 8 passed |
-| Live API | `.venv/bin/pytest tests/sc/test_osc_api.py tests/sc/test_engine_ports.py tests/test_osc_phrase.py -q` → `pytest_osc_api.txt` | PASS | 31 passed, 1 skipped (the LAN test, see deviation 10); 0 `FAILURE` lines in the sclang log. Protocol v2. Tests are latency-tolerant (deviation 2). |
-| Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | avgCPU 8.0 % at 24 voices (< 35 %), 22.4 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.4 s (≤ 20 s). |
-| Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.21 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). Neither number covers scsynth's command path; Live timing does. |
-| Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`, 5 runs in a row on a quiet machine → `pytest_live_timing.txt` (from `live_timing_runs.py`); `timing_diagnosis_*.txt` | **FAIL: 2 of 5** | The quiet-machine run (2026-12-09 evening): Spotlight no longer indexes `out/`, one TouchDesigner at about 113 %, load average 9–15. Three runs failed on scsynth taking stamped bundles late: 21 ms (a pluck 30 ms late), 12 ms (20 ms late), and stalls of 0.6–1.8 s (merged chugs). Before that, on the busy machine, it passed 5 of 8. When it passes, every pluck lands within ±15 ms and the chug gaps are ≥ 30 dB. |
-| Listening | `live_electric_B.wav` (re-recorded, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` and `audition_electric_B_amp_per_string.wav` | PASS | COBRA, 2026-12-09: same instrument. DEC-17 confirmed (+5 dB makeup kept) |
-| Evidence | `docs/gates/G1/` | PASS | pytest logs, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt` and `_30ms.txt` (+ `timing_diagnosis.py`) |
+| Tone metrics (NRT) | `.venv/bin/pytest tests/sc/test_render_metrics.py -q` → `pytest_render.txt` | PASS | 28 passed on 3.14.1 (27 + the onset/cliff detectors, deviation 13). Preset C's dynamics peak threshold is 8 dB, not 9 (deviation 1). |
+| Expression metrics (NRT) | `.venv/bin/pytest tests/sc/test_expression_metrics.py -q` → `pytest_expression.txt` | PASS | 8 passed on 3.14.1 |
+| Live API | `.venv/bin/pytest tests/sc/test_osc_api.py tests/sc/test_engine_ports.py tests/test_osc_phrase.py -q` → `pytest_osc_api.txt` | PASS | 31 passed, 1 skipped on 3.14.1 (the LAN test, see deviation 10; it ran and passed in the full suite); 0 `FAILURE` lines in the sclang log. Protocol v2. Tests are latency-tolerant (deviation 2). |
+| Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (includes `slow`) → `pytest_load.txt`, `live_evidence.txt` | PASS | On 3.14.1: avgCPU 12.5 % at 24 voices (< 35 %), 21.4 % at 48 (< 50 %). The flood survives. Voices back to 0 after 13.2 s (≤ 20 s). |
+| Latency (engine) | `/as/ping` RTT with the engine running (`live_evidence.txt`); onset test | PASS (sclang only) | ping avg 1.00 ms (< 5 ms); onset ≤ 8.5 ms including the 4 ms limiter (≤ 10 ms). Neither number covers scsynth's command path; Live timing does. |
+| Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`, 5 runs in a row → `pytest_live_timing.txt` (from `live_timing_runs.py`) | **PASS: 5 of 5 on 3.14.1** | No scsynth bundle late in any run; load average 3.6–4.3. The pre-upgrade test on 3.14.1 also passed 5 of 5, at load average 9–13 (`pytest_live_timing_sc3141.txt`). On 3.13.0 the quiet-machine run passed 2 of 5 (`pytest_live_timing_sc3130.txt`), with stalls of 12 ms to 1.8 s; see question 3. |
+| Listening | `live_electric_B.wav` (re-recorded on 3.14.1, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` | **pending: re-listen** | COBRA called the 3.13.0 take the same instrument on 2026-12-09 and kept DEC-17. 3.14.1 shifts the renders slightly (DEC-24), so the take was re-recorded for a second listen (question 1). |
+| Evidence | `docs/gates/G1/` | PASS | pytest logs, `doctor.txt`, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt`, `_30ms.txt` and `_30ms_sc3141.txt` (+ `timing_diagnosis.py`), `pytest_live_timing*.txt` (+ `live_timing_runs.py`), `scsynth_threads.txt` |
 | Sign-off | COBRA | pending | |
 
 ## Measurements
-- **The port matches the reference engine.** `metrics.md` (from `.venv/bin/python -m tools.g1_metrics`) puts 51 numbers next to `calibration.json`, and all but one agree within 0.03. Examples:
-  - loudness: B −17.995, A −17.905, C −17.872 LUFS;
-  - chord clarity: B −138.6 dB, A +2.1 dB;
-  - mute at 60 ms: 69.7, 98.5 and 88.8 dB;
-  - pitch error: +0.31 cents;
-  - wobble rates exact.
-  The exception, growl mean level vs off (−0.30 vs −0.14 LU), is a measurement difference: `segment_lufs` uses 0.4 s loudness blocks on that 3 s span, the reference script 0.2 s.
-- **Live engine** (`live_evidence.txt`, re-run after DEC-23):
-  - `/as/ping` RTT avg 1.21 ms, p95 2.10;
-  - `/as/test/sync` RTT p50 9.5 ms, p95 12.1, max 22.5 (a quiet moment; other runs reached 0.4–1.2 s);
-  - CPU: 24 voices avgCPU 8.0 % (peak 9.0); 48 voices 22.4 % (peak 27.8);
-  - six probe notes free themselves within 13.4 s.
-- **Live recording** (re-recorded with stamped timing, sample 0 = the phrase's t = 0):
-  - no `/as/error` during the take;
-  - the opening E♭2's onset is at 0.208 s, the same as the offline render (0.208 s); its pitch is +0.3 cents;
-  - chug gaps are 32.9–36.6 dB, against 34.7–36.1 dB offline;
-  - −18.51 LUFS and −4.15 dBTP. The reference measures −17.99 LUFS and −3.26 dBTP. Live plucks are humanised without a seed, and the PRD's unseeded renders measured −18.3 … −18.7;
-  - scsynth reported six bundles 1–14 ms past their stamps.
-- **Timing diagnosis** (`timing_diagnosis.py`; `timing_diagnosis_0ms.txt` unstamped, `timing_diagnosis_30ms.txt` stamped). Each takes `mute.json` three times and splits each event's error by layer:
+- **The port against the reference engine** (`metrics.md`, from `.venv/bin/python -m tools.g1_metrics`, 50 numbers next to `calibration.json`):
+  - **On 3.13.0** (commit `7fedde0`'s `metrics.md`), all but one agreed within 0.03. Examples: loudness B −17.995, A −17.905, C −17.872 LUFS; chord clarity B −138.6 dB, A +2.1 dB; mute at 60 ms 69.7, 98.5 and 88.8 dB; pitch +0.31 cents; wobble rates exact. The exception, growl mean level vs off (−0.30 vs −0.14 LU), is a measurement difference: `segment_lufs` uses 0.4 s loudness blocks on that 3 s span, the reference script 0.2 s.
+  - **On 3.14.1** (DEC-24), 26 of 50 differ by more than 0.03, and every G1 threshold still passes. Largest: B mute drop at 60 ms on C4 +2.66 dB (101.1 vs 98.5); whammy ramp +1.93 cents; 2 s decays on A♭5/A♭6 +0.9 / +1.1 dB; C's dynamics spreads +0.5 / +0.9 dB; loudness B −17.95, A −18.03, C −17.79 LUFS (±0.13). Pitch, chord clarity, chug gaps and wobble rates are unchanged.
+  - **Why:** 3.14 fixed how several UGens compute their first sample (`EnvGen`, `IEnvGen`, `Phasor`; CHANGELOG). sclang's seeded random numbers are identical in both versions. The doctor's raw one-second pluck, which has no limiter, now peaks at 1.75 (1.04 on 3.13.0): the pick envelope's 0.2 ms first segment starts hotter. The engine's limiter holds the audition's true peak at −3.36 dBTP (−3.26 on 3.13.0).
+- **Live engine on 3.14.1** (`live_evidence.txt`):
+  - `/as/ping` RTT avg 1.00 ms, p95 2.75;
+  - `/as/test/sync` RTT p50 9.0 ms, p95 17.4, max 20.1. On 3.13.0 it reached 0.4–1.2 s under load;
+  - CPU: 24 voices avgCPU 12.5 % (peak 14.8); 48 voices 21.4 % (peak 24.0);
+  - six probe notes free themselves within 13.2 s.
+- **Live recording on 3.14.1** (stamped timing, sample 0 = the phrase's t = 0):
+  - no `/as/error` and no late bundle during the take;
+  - the opening E♭2's onset is at 0.208 s, the same as the offline render; its pitch is +0.3 cents;
+  - chug gaps are 34.1–35.9 dB, against 34.6–36.0 dB offline;
+  - −17.88 LUFS and −3.19 dBTP; the reference measures −17.99 LUFS and −3.26 dBTP.
+- **Timing diagnosis on 3.13.0** (`timing_diagnosis.py`; `timing_diagnosis_0ms.txt` unstamped, `timing_diagnosis_30ms.txt` stamped; 3.14.1 in question 3). Each takes `mute.json` three times and splits each event's error by layer:
 
   | Layer | Unstamped (latency 0) | Stamped (30 ms) |
   |---|---|---|
@@ -86,6 +82,17 @@
     - `/as/test/timing i` logs `AS_RX <address> <ms after the stamp>` for each command that reaches sclang (`test_timing_log_reports_when_commands_reach_sclang`).
     - A stamped `/as/test/record` starts at its stamp, so sample 0 is that time. The engine prints `AS_REC_LATE` if the file wasn't ready by then.
     - `tools/audio_metrics` gained `onsets` and `cliffs`. `test_onset_and_cliff_detectors_on_exact_timing` pins them on the offline render, where they read +3 … +9 ms (onsets) and +15 … +20 ms (cliffs) late.
+14. **SuperCollider 3.14.1** (DEC-24, COBRA, 2026-12-09).
+    - `/Applications/SuperCollider.app` is now 3.14.1 (notarized; checksum checked against GitHub). 3.13.0 is kept at `/Applications/SuperCollider-3.13.0.app`. sc3-plugins stay 3.13.0, and they load and pass on 3.14.1.
+    - The doctor requires 3.14.1 or a later 3.14.x (`version_verdict`, `test_version_verdict_requires_3_14_1`). Its SC rows pass (`doctor.txt`). Its OSC row fails only while the Phase 2 TouchDesigner holds port 7401.
+    - The render cache key now includes the SC version (`sc_paths.sc_version`, `tests/test_nrt_cache.py`). Before, a new SuperCollider would have reused the old version's renders.
+    - The brief (toolchain, DEC-08 superseded, DEC-24), the Phase 0 install steps, the Phase 1 tech stack and the README name 3.14.1. The G0 report and the Phase 0/1 plans stay as they were written.
+    - The Windows laptop needs SuperCollider 3.14.1 too.
+15. **Finding: the no-pop test (RF5, `test_preset_switch_no_pop`) is marginal on both versions.**
+    - Six takes each scored −2.2 … 6.0 on 3.13.0 and −2.2 … 4.8 on 3.14.1, against a limit of 6. It failed once in the 3.14.1 full suite (6.003).
+    - In a 3.13.0 take that scored 6.0, there was no isolated burst: the high-frequency level followed the growl and wobble, then dropped with the mute.
+    - In another take, the test's cliff detector locked onto a wobble dip at 0.49 s instead of the switch.
+    - The threshold is unchanged. The test needs its own look: it could find the switch from a stamped command time now that recordings can start at a stamp.
 
 ## Questions for COBRA
 1. **Listening sign-off (P1-R14).** Please play `docs/gates/G1/live_electric_B.wav` against `docs/refs/audio/reference_engine_electric_B.wav` (the target). Is it "the same instrument"?
@@ -94,7 +101,9 @@
    - This one opens with the E♭2 at 0.208 s, like the reference, and its chugs stop like the offline render's.
    - The NRT renders are numerically identical to the reference (`metrics.md`).
 
-   **Decided (COBRA, 2026-12-09): same instrument.**
+   **Decided (COBRA, 2026-12-09): same instrument** (the 3.13.0 take).
+
+   **Re-listen requested:** DEC-24 moved the engine to SuperCollider 3.14.1, which shifts the renders slightly (Measurements). `live_electric_B.wav` is now the 3.14.1 take. Is it still the same instrument as `reference_engine_electric_B.wav`?
 2. **DEC-17: the growl makeup (+5 dB, ×1.78).** Confirm or change it, against `audition_electric_B_amp_per_string.wav`, the version you picked. Growl spans (depth > 0.5, 9.85–12.8 s and 13.0–17.45 s), measured against the same file's plain playing (0.2–3.4 s):
 
    | File | Growl vs plain playing |
@@ -140,7 +149,7 @@
 
    **Decided (COBRA, 2026-12-09): option (a).** `OSC_LATENCY_MS` stays 30 ms. The PRD's G1 row now says: 5 runs in a row pass on a quiet machine. The test's failure message gives the load average and scsynth's `late` reports. The root check (`sudo taskinfo --threads <scsynth pid>`) is optional, for the record.
 
-   **Result of option (a):** the quiet-machine run passed 2 of 5 (`pytest_live_timing.txt`). **Proposal:** run the same five on SuperCollider 3.14.1, installed next to 3.13.0 and selected with `SCLANG`, after checking its threads with `ps -M`. If they pass, upgrade the project to 3.14.1 as a new DEC, after re-running the NRT metrics against `calibration.json` with the render cache cleared. 3.14's release notes say sc3-plugins 3.13 still work.
+   **Result of option (a):** the quiet-machine run passed 2 of 5 (`pytest_live_timing_sc3130.txt`). **Proposal:** run the same five on SuperCollider 3.14.1, installed next to 3.13.0 and selected with `SCLANG`, after checking its threads with `ps -M`. If they pass, upgrade the project to 3.14.1 as a new DEC, after re-running the NRT metrics against `calibration.json` with the render cache cleared. 3.14's release notes say sc3-plugins 3.13 still work.
 
    **SuperCollider 3.14.1 test** (COBRA approved the test, 2026-12-09). Installed next to 3.13.0 at `~/Applications/SuperCollider-3.14.1/`; checksum checked against GitHub; notarized. Selected with `SCLANG`; the project still uses 3.13.0.
    - **Threads:** no scsynth thread runs at priority 0 any more. On 3.13.0 three did. The UDP and reply threads now run at the default 31.
@@ -153,10 +162,12 @@
      | Late bundles | 11, by 16–447 ms | 0 |
      | `/as/test/sync` round trip | p95 60, worst 552 ms | p95 16, worst 31 ms |
 
-   - **Sound:** this changes the numbers slightly (`metrics_sc3141.md`, renders in a scratch cache).
+   - **Sound:** this changes the numbers slightly (renders in a scratch cache; after the upgrade, `metrics.md`).
      - All 36 NRT tone and expression tests still pass.
      - 25 of 50 metrics now differ from `calibration.json` by more than 0.03: loudness ±0.13 LU, true peak up to 0.38 dB, 2 s decay and mute drops up to +2.6 dB, dynamics spreads up to +0.9 dB, whammy ramp +1.9 cents. Pitch and the wobble rates are unchanged.
      - sclang's seeded random numbers are identical in both versions. The shift comes from 3.14's fixes to UGen initialization samples (`EnvGen`, which drives the 0.2–0.8 ms pick envelope; `IEnvGen`, the growl formants; `Phasor`, the beat clock), listed in its CHANGELOG.
 
+   **Decided (COBRA, 2026-12-09): upgrade to SuperCollider 3.14.1 (DEC-24, deviation 14).** After the upgrade, the official five runs passed 5 of 5 with no late bundles (`pytest_live_timing.txt`). That makes 10 of 10 on 3.14.1.
+
 ## Sign-off
-- [ ] COBRA has listened (question 1), decided DEC-17 (question 2), chosen how to handle the remaining stalls (question 3), and approves this gate. Signature / date:
+- [ ] COBRA has re-listened to the 3.14.1 take (question 1) and approves this gate. DEC-17 (question 2) and the stalls (question 3, DEC-24) are decided. Signature / date:
