@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** not used in Phase 1 · **SC version:** 3.14.1 (DEC-24; 3.13.0 until the upgrade) with sc3-plugins 3.13.0 · **Commit:** branch `phase-1-sound-engine`, the commit that adds this report
 
-**Status: GREEN, waiting for COBRA's sign-off.** Every check passes on SuperCollider 3.14.1, and COBRA has re-listened to the 3.14.1 take: same instrument. Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; DEC-23 stamps OSC at 30 ms; DEC-24 moves to SuperCollider 3.14.1. Live timing passed 10 of 10 runs. The full suite's last run on 3.14.1: 91 passed, 1 failed. The failure was the marginal no-pop test (deviation 15), which passed on its re-run.
+**Status: GREEN, signed off by COBRA on 2026-12-09. Phase 1 is complete.** Every check passes on SuperCollider 3.14.1, and COBRA has re-listened to the 3.14.1 take: same instrument. Decided 2026-12-09: DEC-17 keeps the +5 dB makeup; DEC-23 stamps OSC at 30 ms; DEC-24 moves to SuperCollider 3.14.1. Live timing passed 10 of 10 runs. The full suite's last run on 3.14.1: 91 passed, 1 failed. The failure was the marginal no-pop test (deviation 15), which passed on its re-run.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -15,7 +15,7 @@
 | Live timing (DEC-23) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`, 5 runs in a row → `pytest_live_timing.txt` (from `live_timing_runs.py`) | **PASS: 5 of 5 on 3.14.1** | No scsynth bundle late in any run; load average 3.6–4.3. The pre-upgrade test on 3.14.1 also passed 5 of 5, at load average 9–13 (`pytest_live_timing_sc3141.txt`). On 3.13.0 the quiet-machine run passed 2 of 5 (`pytest_live_timing_sc3130.txt`), with stalls of 12 ms to 1.8 s; see question 3. |
 | Listening | `live_electric_B.wav` (re-recorded on 3.14.1, stamped) vs `docs/refs/audio/reference_engine_electric_B.wav` | PASS | COBRA, 2026-12-09: the 3.13.0 take and then the 3.14.1 take are both the same instrument. DEC-17 confirmed (+5 dB makeup kept). |
 | Evidence | `docs/gates/G1/` | PASS | pytest logs, `doctor.txt`, `metrics.md`, `live_evidence.txt` (+ `live_evidence.py`), `live_electric_B.wav`, `timing_diagnosis_0ms.txt`, `_30ms.txt` and `_30ms_sc3141.txt` (+ `timing_diagnosis.py`), `pytest_live_timing*.txt` (+ `live_timing_runs.py`), `scsynth_threads.txt` |
-| Sign-off | COBRA | pending | |
+| Sign-off | COBRA | PASS | Signed off 2026-12-09 |
 
 ## Measurements
 - **The port against the reference engine** (`metrics.md`, from `.venv/bin/python -m tools.g1_metrics`, 50 numbers next to `calibration.json`):
@@ -172,4 +172,4 @@
    **Decided (COBRA, 2026-12-09): upgrade to SuperCollider 3.14.1 (DEC-24, deviation 14).** After the upgrade, the official five runs passed 5 of 5 with no late bundles (`pytest_live_timing.txt`). That makes 10 of 10 on 3.14.1.
 
 ## Sign-off
-- [ ] COBRA has re-listened to the 3.14.1 take (question 1) and approves this gate. DEC-17 (question 2) and the stalls (question 3, DEC-24) are decided. Signature / date:
+- [x] COBRA has re-listened to the 3.14.1 take (question 1) and approves this gate. DEC-17 (question 2) and the stalls (question 3, DEC-24) are decided. Signature / date: COBRA, 2026-12-09
