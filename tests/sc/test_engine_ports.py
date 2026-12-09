@@ -20,7 +20,7 @@ def test_engine_boots_twice():                                         # RF4: qu
     for _ in range(2):
         e = Engine()
         try:
-            assert e.request("/as/hello", 1, reply="/as/ready", timeout=2)[0] == 1
+            assert e.request("/as/hello", 2, reply="/as/ready", timeout=2)[0] == 2
         finally:
             e.close()
         assert e.proc.returncode == 0

@@ -82,7 +82,7 @@ Pluckers are the index tips of **FREE** hands only. Each frame: (s, d) = `projec
 - **Resync:** `resync_events()` returns `TempoChanged, WobbleChanged, GrowlChanged, BendChanged` with the current values (always, even if they are defaults).
 
 ### 1.5 Events → OSC
-Appendix B.3 exactly. Messages from one frame are sent in event order. Pan for a pluck goes just before the pluck when it differs from the last pan sent for that id by more than PAN_SEND_EPS. `InteractionEngine.resync_events()` = `StringCreated` for every string, then `ExpressionEngine.resync_events()`.
+Appendix B.3 exactly. Messages from one frame are sent in event order, in one OSC bundle stamped with the frame's send time + `OSC_LATENCY_MS` (DEC-23, protocol v2). TD's OSC Out DAT may not let you set a time tag. If it can't, `osc_protocol.py` encodes the bundle itself (stdlib `struct`, NTP time tag), and `td_adapter` sends the bytes over UDP to 127.0.0.1:57120. `tools/osc_phrase.py` (Phase 1) sends the same way. Pan for a pluck goes just before the pluck when it differs from the last pan sent for that id by more than PAN_SEND_EPS. `InteractionEngine.resync_events()` = `StringCreated` for every string, then `ExpressionEngine.resync_events()`.
 
 ## 2. Files and interfaces
 | File | Public names (exact) |
@@ -94,7 +94,7 @@ Appendix B.3 exactly. Messages from one frame are sent in event order. Pan for a
 | `plucking.py` | `PluckMachine` (state enum FREE / CAUGHT / COOLDOWN), `PluckEngine(config)` with `.update(strings, pluckers: dict[int, tuple[float, float]], t) -> list`, `.caught() -> dict[int, tuple[int, tuple]]` (string id → (hand id, finger point)), `.cooldown_hand(hand_id: int, t: float) -> None` |
 | `expression.py` | `ExpressionState` (frozen: `growl_depth, growl_w, bend_st, wobble_on, wobble_div, tempo_bpm`), `ExpressionEngine(config)` with `.update(posed: dict[Role, HandState \| None], t) -> tuple[ExpressionState, list]`, `.handle_key(key: str) -> list`, `.resync_events() -> list`, `.state` |
 | `interaction.py` | `Role` (enum FREE, PINCH_FREE, GRAB, GROWL, WHAMMY, WOBBLE, HOLD), `FrameResult(events, render_state)`, `InteractionEngine(config)` with `.update(hands, t) -> FrameResult`, `.handle_key(key: str) -> list`, `.resync_events() -> list`, `.roles() -> dict[int, Role]` |
-| `osc_protocol.py` | `PROTOCOL_VERSION = 1`, `events_to_osc(events, strings_state) -> list[tuple[str, list]]` |
+| `osc_protocol.py` | `PROTOCOL_VERSION = 2`, `events_to_osc(events, strings_state) -> list[tuple[str, list]]` |
 | `render_state.py` (part 1) | `StringRow(id, a, b, note, color_index, caught_point \| None, grabbed: bool)`, `PreviewRow(a, b, note, refused)`, `HandRow(id, role, palm, index_tip, thumb_tip, pinch_active)`, `RenderState(strings, preview, plucks, hands, expression)` (`plucks` = this frame's `StringPlucked` events; `expression` = the current `ExpressionState`) |
 | `tools/osc_tee.py` | listens on 57121, logs JSONL to `out/osc_log.jsonl`, forwards to 57120 |
 | `tests/fixtures/scenario_reel.py` | `build() -> list[tuple[float, list[RawHand]]]` scripted per Task 3.7 |
@@ -187,6 +187,7 @@ Steps: FAIL → implement → PASS → commit `feat(core): expression roles: gro
 - `test_events_to_osc_mapping_table`: one case per row of Appendix B.3, with exact address and arg types (int, float). `RoleChanged` gives nothing.
 - `test_pan_send_threshold`: Δpan 0.01 sends nothing; 0.03 sends one `/as/string/pan`.
 - `test_pluck_sends_pan_first_when_changed`
+- `test_frame_goes_in_one_bundle_stamped_send_time_plus_latency`: decode the bytes; time tag = send time + `OSC_LATENCY_MS` (± 1 ms), messages in event order (DEC-23).
 - `test_resync_events_recreate_all_strings`: 3 strings give 3 `StringCreated` events with current geometry and notes.
 - `test_resync_includes_expression`: growl held (1, 0.4), wobble (True, 2), tempo 155, bend −3 → `resync_events()` ends with `TempoChanged(155)`, `WobbleChanged(True, 2)`, `GrowlChanged(1, 0.4)`, `BendChanged(−3)`, in that order, after the `StringCreated` events.
 

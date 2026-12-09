@@ -28,12 +28,25 @@
 
 ~asClip = { |v, range| v.clip(range[0], range[1]) };
 
+// DEC-23: TD sends every message in a bundle stamped with its send time + OSC_LATENCY_MS. Whatever fn sends the
+// server goes out in one bundle with that same stamp, so the server plays it at that time, to the sample, however
+// long the command took to get there (up to the latency). Plain messages, and bundles that arrive past their stamp,
+// play at once. ~asLat (s from now) and ~asAtTime (the stamp) are set while fn runs, for code that sends on its own.
+~asAt = { |time, fn|
+	var lat = time - thisThread.seconds;   // thisThread.seconds: when this message arrived
+	if(lat <= 0) { fn.value } {
+		~asLat = lat;
+		~asAtTime = time;
+		protect { Server.default.makeBundle(lat, fn) } { ~asLat = nil; ~asAtTime = nil };
+	};
+};
+
 // one OSCdef per address; fn gets the parsed args. Appendix B is localhost only, but sclang listens on every
 // interface: only 127.0.0.1 (any port) may drive the engine, so nothing on the LAN can play it or use /as/test/*.
 ~asLocal = NetAddr("127.0.0.1", nil);
 ~asOn = { |address, spec, fn|
-	OSCdef(("as" ++ address).asSymbol, { |msg|
-		~asParse.(address, msg[1..], spec) !? { |a| fn.valueArray(a) };
+	OSCdef(("as" ++ address).asSymbol, { |msg, time|
+		~asParse.(address, msg[1..], spec) !? { |a| ~asAt.(time, { fn.valueArray(a) }) };
 	}, address, srcID: ~asLocal);
 };
 
@@ -88,17 +101,29 @@ OSCdef(\asLevel, { |msg|
 
 if(~asTest) {
 	// tells a test that a non-local message reached sclang at all (some Macs filter them before sclang sees them)
+	// and, while /as/test/timing is on, when each command reached sclang: ms after its bundle's timetag (negative =
+	// early; a plain message has no timetag and logs ~0)
+	~asTimingLog = false;
 	thisProcess.addOSCRecvFunc({ |msg, time, addr|
-		if(addr.ip != "127.0.0.1" and: { msg[0].asString.beginsWith("/as/") }) { "AS_REMOTE_MSG % %".format(addr.ip, msg[0]).postln };
+		if(msg[0].asString.beginsWith("/as/")) {
+			if(addr.ip != "127.0.0.1") { "AS_REMOTE_MSG % %".format(addr.ip, msg[0]).postln };
+			if(~asTimingLog) { "AS_RX % %".format(msg[0], ((Main.elapsedTime - time) * 1000).round(0.01)).postln };
+		};
 	});
+	~asOn.('/as/test/timing', [\i], { |on| ~asTimingLog = on > 0 });
+	// stamped: starts at the stamp, so sample 0 is that time (AS_REC_LATE if the file was not ready by then)
 	~asOn.('/as/test/record', [\s], { |path|
+		var at = ~asAtTime;
 		fork {
 			var s = Server.default;
 			s.recHeaderFormat = "wav"; s.recSampleFormat = "float"; s.recChannels = 2;
 			~asRecPath = path;
 			s.prepareForRecord(path);
 			s.sync;
-			s.record;
+			if(at.isNil) { s.record } {
+				if(at < thisThread.seconds) { "AS_REC_LATE % ms".format(((thisThread.seconds - at) * 1000).round(0.1)).postln };
+				s.makeBundle(at - thisThread.seconds, { s.record });
+			};
 			s.sync;
 			~asReply.sendMsg('/as/test/recording', path);
 		};

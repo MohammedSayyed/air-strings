@@ -1,7 +1,7 @@
 // Air Strings engine-wide constants (Appendix C.5 "engine-wide", PRD Phase 1 global constraints).
 // Sound values live in presets.scd. Loaded first by main.scd and sc/tests/render_phrase.scd.
 (
-~asProtocolVersion = 1;            // Appendix B: bump with osc_protocol.py and the appendix
+~asProtocolVersion = 2;            // Appendix B: bump with osc_protocol.py and the appendix (v2: stamped bundles, DEC-23)
 ~asLangPort = 57120;               // TD -> SC
 ~asReplyPort = 7401;               // SC -> TD (env AS_REPLY_PORT overrides, for tests)
 ~asDefaultPreset = \electric_B_per_string;   // DEC-03

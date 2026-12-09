@@ -20,7 +20,9 @@
 // n_set a voice that may have just ended: the server's "ended" notice (n_end -> onFree) can lag by over a second on a
 // loaded machine, so the bundle starts with /error -1 (no FAILURE post for this bundle). A dead voice is silent
 // already, so dropping the set loses nothing; the bookkeeping still clears it when the notice arrives.
-~asVoiceSet = { |node ...args| Server.default.sendBundle(nil, ['/error', -1], ['/n_set', node.nodeID] ++ args) };
+// Sent on its own, stamped like the command it serves (~asLat, osc_api.scd), so /error -1 never covers other messages.
+~asAddr = Server.default.addr;   // the real address: inside a stamped command Server.default.addr collects a bundle
+~asVoiceSet = { |node ...args| ~asAddr.sendBundle(~asLat, ['/error', -1], ['/n_set', node.nodeID] ++ args) };
 
 // a voice stops ringing: gate 0 over `release`, and it no longer counts as live
 ~asRelease = { |node, release|

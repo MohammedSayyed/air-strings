@@ -284,6 +284,7 @@ def test_wobble_is_continuous_and_beat_locked(render):            # reference: m
 | Live API | `.venv/bin/pytest tests/sc/test_osc_api.py -q` | all pass; 0 `FAILURE` lines in the log |
 | Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (incl. `slow`) | avgCPU < 35 % (24) and < 50 % (48); flood survives; voices back to 0 within 20 s |
 | Latency (engine) | `/as/ping` RTT with the engine running; onset test | RTT < 5 ms average; onset ≤ 10 ms (incl. the 4 ms limiter) |
+| Live timing (DEC-23, added 2026-12-09) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`: `mute.json` played live in stamped bundles and recorded from its t = 0 | every pluck onset within ± 15 ms of its phrase time; chug gaps ≥ 30 dB on the full output (offline render 35–36 dB) |
 | Listening | `live_electric_B.wav` vs the reference and audition WAVs | COBRA: "same instrument"; DEC-17 confirmed or changed |
 | Evidence | `docs/gates/G1/`: pytest logs, live WAV, stats output, a metrics table next to `calibration.json` | committed |
 

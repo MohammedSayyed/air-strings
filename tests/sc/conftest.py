@@ -5,6 +5,8 @@ import time
 import pytest
 import soundfile as sf
 from pythonosc.dispatcher import Dispatcher
+from pythonosc.osc_bundle_builder import OscBundleBuilder
+from pythonosc.osc_message_builder import OscMessageBuilder
 from pythonosc.osc_server import ThreadingOSCUDPServer
 from pythonosc.udp_client import SimpleUDPClient
 
@@ -53,6 +55,25 @@ class Engine:
 
     def send(self, address, *args):
         self.client.send_message(address, list(args))
+
+    def send_at(self, timetag, address, *args):
+        """Send one message in a bundle stamped `timetag` (seconds since the epoch, as time.time())."""
+        b = OscBundleBuilder(timetag)
+        m = OscMessageBuilder(address)
+        for a in args:
+            m.add_arg(a)
+        b.add_content(m.build())
+        self.client.send(b.build())
+
+    def wait_log(self, needle, timeout=REPLY_TIMEOUT):
+        """The engine's output lines containing `needle`, once there is at least one."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            hits = [line for line in list(self.proc.lines) if needle in line]
+            if hits:
+                return hits
+            time.sleep(0.02)
+        raise TimeoutError(f"no {needle!r} in the engine log within {timeout} s")
 
     def mark(self):
         """Index to pass as `after`, taken before sending, so a fast reply is never missed."""
@@ -112,10 +133,20 @@ class Engine:
         """[avgCPU, peakCPU, voices, strings]"""
         return self.request("/as/stats?", reply="/as/stats")
 
-    def record(self, path):
+    def record(self, path, at=None):
+        """Record the main output to `path`: from now, or, with `at` (seconds since the epoch, as time.time()), from
+        exactly then, so sample 0 is `at` to within a control block. The engine logs AS_REC_LATE if it could not
+        prepare the file before `at`."""
         self.rec_path = pathlib.Path(path)
-        self.request("/as/test/record", str(path), reply="/as/test/recording")
+        m = self.mark()
+        if at is None:
+            self.send("/as/test/record", str(path))
+        else:
+            self.send_at(at, "/as/test/record", str(path))
+        self.wait("/as/test/recording", after=m)
         self.rec_start = time.monotonic()
+        late = [ln for ln in list(self.proc.lines) if "AS_REC_LATE" in ln]
+        assert not late, f"the recording started late: {late[-1].strip()}"
 
     def now(self):
         """Seconds since the recording started."""

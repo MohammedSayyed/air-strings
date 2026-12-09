@@ -92,6 +92,31 @@ def onset_ms(x, t0):
     return float(1000 * (tt[s][np.argmax(d[s] >= pk - 20)] - t0))
 
 
+def _edges(d, t, span, step, sign, mark):
+    """Times where the level moves `step` dB (sign +1 up, -1 down) within `span` frames, each at the frame where it
+    first got `mark` dB past its starting level. Edges closer than 50 ms count once."""
+    out = []
+    for k in np.where(sign * (d[span:] - d[:-span]) > step)[0]:
+        if out and t[k] - out[-1] < 0.05:
+            continue
+        out.append(float(t[k + int(np.argmax(sign * (d[k:k + span + 1] - d[k]) >= mark))]))
+    return out
+
+
+def onsets(x):
+    """Every pluck onset in a recording: the level rises 15 dB within 5 ms (4 ms frames), timed where it is 10 dB up.
+    For phrases whose plucks start from silence or a muted string (mute.json); a held note's ripple never counts."""
+    d, t = env_db(x, 1.0)
+    return _edges(d, t, 5, 15, +1, 10)
+
+
+def cliffs(x):
+    """Every mute in a recording: the level falls 12 dB within 30 ms (20 ms frames, so a low note's pitch ripple never
+    counts), timed where it is 6 dB down."""
+    d, t = env_db(x, 5.0)
+    return _edges(d, t, 6, 12, -1, 6)
+
+
 def superposition_error_db(mix, solos, t0=0.45, t1=3.0):
     a, b = int(t0 * SR), int(t1 * SR)
     m = mix[a:b, :2]

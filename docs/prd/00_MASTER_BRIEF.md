@@ -155,7 +155,7 @@ B1–B5 and B7 come from measuring the reel (Appendix A) and define "like the re
 | `expression.py` | Growl, whammy, wobble, tempo | `ExpressionState(growl_depth, growl_w, bend_st, wobble_on, wobble_div, tempo_bpm)`, `ExpressionEngine(config)` with `.update(posed: dict[Role, HandState \| None], t) -> tuple[ExpressionState, list[Event]]`, `.handle_key(key) -> list[Event]`, `.resync_events() -> list[Event]` |
 | `interaction.py` | Roles, modes, orchestration | `Role` (FREE, PINCH_FREE, GRAB, GROWL, WHAMMY, WOBBLE, HOLD), `InteractionEngine(config).update(hands, t) -> FrameResult(events, render_state)`; `.handle_key(key) -> list[Event]`; `.resync_events() -> list[Event]` |
 | `events.py` | Event types (frozen dataclasses) | `StringCreated, StringMoved, StringRetuned, StringDeleted, AllCleared, StringMuted, StringPlucked, PreviewChanged, PreviewCleared, CreateRefused, RoleChanged, GrowlChanged, BendChanged, WobbleChanged, TempoChanged` |
-| `osc_protocol.py` | Events → OSC | `PROTOCOL_VERSION = 1`, `events_to_osc(events, strings_state) -> list[tuple[str, list]]` |
+| `osc_protocol.py` | Events → OSC | `PROTOCOL_VERSION = 2`, `events_to_osc(events, strings_state) -> list[tuple[str, list]]` |
 | `render_state.py` | What to draw | `RenderState` (string rows, bends, sag, vibrations, spark bursts, hands with roles, expression); `Vibration` integrator; `halo_gain(depth, w_eff, config)` |
 | `td_adapter.py` | **Only** TD-touching file (thin, untested) | `read_hands(source_op) -> list[RawHand]` (live or replay), `hands_to_tables(states, dat)`, `write_tables(render_state, dats)`, `send_osc(oscout, messages)`, `read_fx_state(chop) -> tuple[float, float, float, float] \| None` |
 | `supervisor.py`, `scales.py` | Engine auto-start; scale options (Phase 5) | `EngineSupervisor`, `SCALES` |
@@ -229,6 +229,7 @@ Phases 1 and 2 can run in parallel after G0. **A phase is done only when its gat
 | DEC-20 | Voices free themselves (`DetectSilence`, −100 dBFS for 0.25 s); measured lifetimes 3.8 s (A♭6) to 12 s (E♭2). | Claude (measured) | Final |
 | DEC-21 | Register unchanged: the reel's rule already puts a full-width string at E♭2, a drop-tuned metal register. | Claude | Proposed |
 | DEC-22 | G0 "OSC (TD)" passes when all pings return and the average round trip is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). TD runs OSC In DAT callbacks once per frame, so the TD figure is frame-bound (measured 16.65 ms = one frame); the < 5 ms transport limit stays on the doctor row (measured 0.06–0.20 ms). | COBRA | Final |
+| DEC-23 | TD → SC messages go in OSC bundles stamped send time + `OSC_LATENCY_MS` (30 ms), and the engine plays each at its stamp (protocol v2). Unstamped, scsynth's command path added 11 ms typical and up to 0.6 s under load, which smeared plucks and merged chugs (G1 timing diagnosis). Stamped, the typical event lands exactly. Stalls longer than the latency (0.1–0.45 s at load average 17–27) still land late. | COBRA | Final |
 
 New decisions go here with an ID, and COBRA approves any change to a decision marked Final.
 

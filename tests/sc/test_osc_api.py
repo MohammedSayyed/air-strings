@@ -94,11 +94,11 @@ def pluck_and_ring(engine, seconds):
 
 
 def test_ready_sent_on_boot(engine):                                   # P1-R01: unsolicited at boot
-    assert engine.msgs[0][1] == "/as/ready" and engine.msgs[0][2] == [1, B, 48000]
+    assert engine.msgs[0][1] == "/as/ready" and engine.msgs[0][2] == [2, B, 48000]
 
 
 def test_hello_gets_ready(fresh):                                      # sclang answers itself: PRD's 1 s holds
-    assert fresh.request("/as/hello", 1, reply="/as/ready", timeout=1.0) == [1, B, 48000]
+    assert fresh.request("/as/hello", 2, reply="/as/ready", timeout=1.0) == [2, B, 48000]
 
 
 def test_engine_opens_no_audio_input(engine):
@@ -215,7 +215,7 @@ def test_param_unknown_key_errors(fresh):
 
 def test_preset_switch(fresh):
     fresh.send("/as/preset", C)
-    assert fresh.request("/as/hello", 1, reply="/as/ready") == [1, C, 48000]
+    assert fresh.request("/as/hello", 2, reply="/as/ready") == [2, C, 48000]
 
 
 def test_unknown_preset_errors(fresh):
@@ -354,9 +354,23 @@ def test_osc_phrase_plays_a_phrase(fresh, tmp_path):                   # tools/o
     play(path, preset=C)
     pluck_and_ring(fresh, 0.3)
     assert peak_dbfs(fresh.stop()) > -30
-    assert fresh.request("/as/hello", 1, reply="/as/ready")[1] == C
+    assert fresh.request("/as/hello", 2, reply="/as/ready")[1] == C
     assert fresh.fx_until(lambda a: abs(a[2] + 1) <= 0.01 and a[1] >= 0.95)
     assert fresh.stats()[3] == 1
+
+
+def test_timing_log_reports_when_commands_reach_sclang(fresh):        # /as/test/timing: per-command arrival lag
+    fresh.send("/as/test/timing", 1)
+    fresh.send_at(time.time(), "/as/ping", 7)
+    fresh.request("/as/ping", 8, reply="/as/pong")    # sclang handles messages in order: 7 is in too
+    line = fresh.wait_log("AS_RX /as/ping")[0]
+    lag_ms = float(line.split()[2])
+    assert -2.0 <= lag_ms < 15000      # ms from the bundle's timetag (its send time) to sclang
+    fresh.send("/as/test/timing", 0)
+    fresh.send_at(time.time(), "/as/ping", 9)
+    fresh.request("/as/ping", 10, reply="/as/pong")
+    time.sleep(0.2)
+    assert len(fresh.wait_log("AS_RX /as/ping")) == 2      # 7 and 8; 9 and 10 came after logging went off
 
 
 # ---- Review Focus -------------------------------------------------------------------------------------------------

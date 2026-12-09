@@ -81,3 +81,15 @@ def test_amp_per_string_keeps_chords_clean(render, preset):       # reference: â
 def test_superposition_detects_shared_amp(render):                # proves the test can fail (reference A: +2.1 dB)
     solos = [render("electric_A_one_amp", "raw", f"strum_solo_{k}") for k in range(5)]
     assert superposition_error_db(render("electric_A_one_amp", "raw", "strum"), solos) >= -20
+
+
+def test_onset_and_cliff_detectors_on_exact_timing(render):      # the live timing test's detectors (mute, full)
+    import json
+    from tools.audio_metrics import cliffs, onsets
+    from tools.nrt import PHRASES
+    events = json.loads((PHRASES / "mute.json").read_text())["events"]
+    x = render(B, "full", "mute")
+    for found, op, late in ((onsets(x), "pluck", 0.010), (cliffs(x), "mute", 0.025)):   # measured 3-9 / 15-20 ms
+        want = [e["t"] for e in events if e["op"] == op]
+        assert len(found) == len(want)
+        assert all(0 <= f - w <= late for f, w in zip(found, want))
