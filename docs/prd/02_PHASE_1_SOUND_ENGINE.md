@@ -8,7 +8,7 @@
 - One FX synth (cab → growl → room → limiter) reads it.
 - A control bus carries the whammy bend to every voice.
 - Every string owns at most one live voice.
-**Tech stack:** SuperCollider 3.13.0, sc3-plugins 3.13.0 (`DWGPlucked2`, `JPverb`), core `BEQSuite`, `DetectSilence`, `Limiter`, `RandID`/`RandSeed`; Python 3.11 + python-osc, soundfile, librosa, pyloudnorm, scipy for tests.
+**Tech stack:** SuperCollider 3.14.1 (DEC-24; was 3.13.0), sc3-plugins 3.13.0 (`DWGPlucked2`, `JPverb`), core `BEQSuite`, `DetectSilence`, `Limiter`, `RandID`/`RandSeed`; Python 3.11 + python-osc, soundfile, librosa, pyloudnorm, scipy for tests.
 **Spec:**
 - The brief (especially §5 B3–B10 and §8) and Appendix B (normative API).
 - Appendix C.5 for the preset values.

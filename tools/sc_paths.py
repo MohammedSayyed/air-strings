@@ -3,6 +3,7 @@
 import glob
 import os
 import pathlib
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -28,7 +29,18 @@ def find_sclang() -> pathlib.Path:
     raise FileNotFoundError(
         "sclang not found. Looked in ($SCLANG, then PATH, then the default install folders):\n  "
         + "\n  ".join(str(p) for p in tried)
-        + "\nInstall SuperCollider 3.13.0, or set SCLANG=/full/path/to/sclang")
+        + "\nInstall SuperCollider 3.14.1 (DEC-24), or set SCLANG=/full/path/to/sclang")
+
+
+def sc_version() -> str:
+    """The SuperCollider version of the sclang find_sclang() picks: the app bundle's version on macOS; elsewhere the
+    binary's size and mtime (shortcut: not a version number off macOS, but it still changes when SC is reinstalled)."""
+    sclang = find_sclang()
+    plist = sclang.parents[1] / "Info.plist"
+    if plist.is_file():
+        return plistlib.loads(plist.read_bytes())["CFBundleShortVersionString"]
+    st = sclang.stat()
+    return f"{st.st_size}-{int(st.st_mtime)}"
 
 
 def run_sclang(script, *args, timeout=120) -> subprocess.CompletedProcess:

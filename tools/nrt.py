@@ -1,11 +1,12 @@
 """Render test phrases in NRT with the engine's own builders (sc/tests/render_phrase.scd), cached in out/renders.
 
-The cache key includes a hash of the engine and renderer files, so any change to them re-renders."""
+The cache key includes a hash of the engine and renderer files and the SuperCollider version, so any change re-renders."""
 import hashlib
 import pathlib
 
 import soundfile as sf
 
+from tools import sc_paths
 from tools.sc_paths import run_sclang
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -17,7 +18,8 @@ TEST_SEED = 20261209   # Appendix C.5: base seed in tests
 
 
 def engine_hash():
-    h = hashlib.sha1()
+    """Engine and renderer files plus the SuperCollider version: a new SC renders differently (DEC-24)."""
+    h = hashlib.sha1(sc_paths.sc_version().encode())
     for f in (ENGINE / "config.scd", ENGINE / "presets.scd", ENGINE / "synthdefs.scd", RENDERER):
         h.update(f.read_bytes())
     return h.hexdigest()[:10]
