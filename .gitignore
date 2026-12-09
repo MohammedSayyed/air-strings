@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+td/Backup/
+out/
+*.wav
+!docs/refs/audio/*.wav
+# MediaPipe plugin v0.6.1: MediaPipe.tox is 187 MB (over GitHub's 100 MB limit); see td/toxes/README.md
+td/toxes/MediaPipe.tox
+td/toxes/hand_tracking.tox
+# local TouchDesigner MCP component, a dev tool rather than project source
+touchdesigner-mcp-td/

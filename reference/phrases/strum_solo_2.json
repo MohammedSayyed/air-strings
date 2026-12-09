@@ -1,0 +1,48 @@
+{
+ "name": "strum_solo_2",
+ "duration": 3.0,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 10,
+   "midi": 48,
+   "pan": -0.5
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 11,
+   "midi": 50,
+   "pan": -0.25
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 12,
+   "midi": 51,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 13,
+   "midi": 55,
+   "pan": 0.25
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 14,
+   "midi": 56,
+   "pan": 0.5
+  },
+  {
+   "t": 0.57,
+   "op": "pluck",
+   "string": 12,
+   "pos": 0.18,
+   "force": 0.8
+  }
+ ]
+}

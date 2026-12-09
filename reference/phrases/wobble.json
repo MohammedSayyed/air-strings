@@ -1,0 +1,79 @@
+{
+ "name": "wobble",
+ "duration": 9.0,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 1,
+   "midi": 39,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "tempo",
+   "bpm": 150.0
+  },
+  {
+   "t": 0.2,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.12,
+   "force": 0.95
+  },
+  {
+   "t": 0.3,
+   "op": "growl",
+   "depth": 1.0,
+   "w": 0.0
+  },
+  {
+   "t": 0.5,
+   "op": "wobble",
+   "on": 1,
+   "div": 1
+  },
+  {
+   "t": 2.13,
+   "op": "wobble",
+   "on": 1,
+   "div": 2
+  },
+  {
+   "t": 3.71,
+   "op": "wobble",
+   "on": 1,
+   "div": 3
+  },
+  {
+   "t": 4.0,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.12,
+   "force": 0.95
+  },
+  {
+   "t": 5.37,
+   "op": "wobble",
+   "on": 1,
+   "div": 4
+  },
+  {
+   "t": 6.5,
+   "op": "tempo",
+   "bpm": 120.0
+  },
+  {
+   "t": 8.0,
+   "op": "wobble",
+   "on": 0,
+   "div": 4
+  },
+  {
+   "t": 8.6,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  }
+ ]
+}
