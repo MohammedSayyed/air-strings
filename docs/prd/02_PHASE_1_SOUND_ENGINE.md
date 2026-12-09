@@ -156,7 +156,8 @@ def test_dynamics_force_matters(render, preset):                  # reference B:
     peaks = [level_db(w, 0.3 + 2 * i, 0.5 + 2 * i) for i in range(4)]
     later = [level_db(w, 1.25 + 2 * i, 1.35 + 2 * i, "mean") for i in range(4)]
     assert all(b > a for a, b in zip(peaks, peaks[1:]))
-    assert peaks[-1] - peaks[0] >= 9 and later[-1] - later[0] >= 15
+    peak_min = 8 if preset == "electric_C_brostep" else 9         # C's reference measures 8.2 dB (COBRA, 2026-12-09)
+    assert peaks[-1] - peaks[0] >= peak_min and later[-1] - later[0] >= 15
 
 @pytest.mark.parametrize("preset", AMP_PER_STRING)
 def test_amp_per_string_keeps_chords_clean(render, preset):       # reference: −139 dB
