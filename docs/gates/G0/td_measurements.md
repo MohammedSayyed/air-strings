@@ -51,12 +51,18 @@ Note: run 1 saved the 1280×720 preview PNG inside its window, which caused the 
 
 **fps: PASS** (≥ 55).
 
-**Tracking: 21.8–22.8 Hz, below the ≥ 25 Hz gate.** Both runs agree, whether one hand or two were in view. The camera gives 30 frames per second, and each MediaPipe result takes about 26 ms, so the plugin finishes about 3 frames in 4. This is raised under "Questions for COBRA". No setting was changed to chase the number.
+**Tracking: 21.8–22.8 Hz, below the ≥ 25 Hz gate.** Both runs agree, whether one hand or two were in view. The camera gives 30 frames per second, so about 1 frame in 4 gets no result. MediaPipe reports about 26 ms per result, which is shorter than a 33 ms frame, so detection time alone doesn't explain the lost frames. They are lost elsewhere in the plugin's pipeline, and where is not yet established. This is raised under "Questions for COBRA". No setting was changed to chase the number.
 
-The webcam-busy check still holds: with the camera busy, there would be no new results and the rate would read 0 Hz.
+Not exercised: a busy camera or a denied camera permission. MediaPipe would then produce no results. This probe starts only once both hands are active, so it would never start, and no tracking PASS could be recorded. On macOS the built-in camera can usually be shared between apps, so a denied permission is the likelier cause.
 
 ## Screenshots
 
 - `td_mediapipe_preview.png`: MediaPipe's `video` output with overlays. Both hands are tracked with landmarks drawn (run 1, 5 s in). It shows COBRA and the room.
 - `td_rtt.png`: `debug/rtt` after the 20 pings.
 - `td_perform.png`: Perform CHOP values at the end of run 2 (fps 61.0, msec 12.82, dropped 0), drawn through a temporary Text TOP.
+
+## Raw data
+
+- `td_rate_probe.py`: the probe's source as it ran in run 2.
+- `td_tracking_runs.csv`: the figures of both runs. Per-frame samples were not kept; a re-run should write them here.
+- `td_rtt_pings.csv`: the 20 round trips from step 3.

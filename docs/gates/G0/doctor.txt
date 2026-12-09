@@ -4,5 +4,5 @@
 | sclang | PASS | /Applications/SuperCollider.app/Contents/MacOS/sclang |
 | SC version | PASS | 3.13.0 |
 | sc3-plugins classes | PASS | all 8 classes resolve |
-| NRT render | PASS | 1 s DWGPlucked2 pluck, peak 1.41 |
-| OSC round trip | PASS | avg 0.13 ms, p95 0.17 ms, lost 0/50 |
+| NRT render | PASS | 1 s DWGPlucked2 pluck through JPverb, peak 1.04 |
+| OSC round trip | PASS | avg 0.13 ms, p95 0.20 ms, lost 0/50 |
