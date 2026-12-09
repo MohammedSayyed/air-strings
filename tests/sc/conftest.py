@@ -141,7 +141,7 @@ class Engine:
 
     def record(self, path):
         self.rec_path = pathlib.Path(path)
-        self.request("/as/test/record", str(path), reply="/as/test/recording", timeout=5)
+        self.request("/as/test/record", str(path), reply="/as/test/recording")
         self.rec_start = time.monotonic()
 
     def now(self):
@@ -149,13 +149,13 @@ class Engine:
         return time.monotonic() - self.rec_start
 
     def stop(self):
-        self.request("/as/test/stop", reply="/as/test/stopped", timeout=5)
+        self.request("/as/test/stop", reply="/as/test/stopped")
         x, sr = sf.read(self.rec_path, always_2d=True)
         assert sr == 48000
         return x
 
     def reset(self):
-        self.request("/as/test/reset", reply="/as/test/reset_done", timeout=5)
+        self.request("/as/test/reset", reply="/as/test/reset_done")
         with self.cv:
             self._base = len(self.msgs)
 
@@ -165,7 +165,7 @@ class Engine:
     def close(self):
         try:
             self.send("/as/test/quit")
-            self.proc.wait(timeout=5)
+            self.proc.wait(timeout=REPLY_TIMEOUT)
         except Exception:
             self.proc.kill()        # last resort: may leave scsynth behind
             self.proc.wait()
