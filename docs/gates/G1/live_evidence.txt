@@ -1,0 +1,6 @@
+/as/ping RTT ms (50, sclang only): avg 1.73  p50 0.95  p95 5.02  max 8.24
+/as/test/sync RTT ms (50, through scsynth): avg 25.81  p50 12.60  p95 38.52  max 495.04
+/as/stats with 24 ringing voices: avgCPU 12.7 %  peakCPU 15.7 %  voices 24  strings 24
+/as/stats with 48 ringing voices: avgCPU 24.2 %  peakCPU 29.5 %  voices 48  strings 48
+voice lifetime: six probe notes -> 0 voices after 13.8 s
+live recording: docs/gates/G1/live_electric_B.wav (audition.json, preset B, live engine)
