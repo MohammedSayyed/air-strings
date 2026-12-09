@@ -1,7 +1,8 @@
 """Air Strings toolchain doctor: `.venv/bin/python tools/doctor.py`.
 
-Prints a PASS/FAIL table (Python packages, sclang, SC version, sc3-plugins classes, NRT render)
-and exits 1 if any row fails.
+Prints a PASS/FAIL table (Python packages, sclang, SC version, sc3-plugins classes, NRT render,
+OSC round trip) and exits 1 if any row fails. Run it with TouchDesigner's io/osc_in off: the echo
+answers on 7401, the port TD listens on.
 """
 
 import importlib.util
@@ -75,8 +76,31 @@ def sc_rows() -> list[tuple[str, bool, str]]:
     return rows
 
 
+def osc_row() -> tuple[str, bool, str]:
+    """Echo on the real ports (57120 in, 7401 back), as TouchDesigner will use them."""
+    name = "OSC round trip"
+    try:
+        from tools.osc_ping import ping
+        proc = sc_paths.spawn_sclang(ROOT / "sc/tools/echo.scd", ready="ECHO_READY")
+    except (ImportError, FileNotFoundError) as e:
+        return name, False, " ".join(str(e).split())
+    except RuntimeError as e:
+        if "ECHO_WRONG_PORT" in str(e):
+            return name, False, "port 57120 is taken (SC IDE or another sclang open?): close it and retry"
+        return name, False, str(e).splitlines()[0]
+    try:
+        r = ping(n=50)
+    except OSError as e:
+        return name, False, str(e)
+    finally:
+        proc.kill()
+        proc.wait()
+    ok = r["lost"] == 0 and r["avg_ms"] < 5.0 and r["p95_ms"] < 10.0
+    return name, ok, f"avg {r['avg_ms']:.2f} ms, p95 {r['p95_ms']:.2f} ms, lost {r['lost']}/50"
+
+
 def main() -> int:
-    rows = [package_row(), *sc_rows()]
+    rows = [package_row(), *sc_rows(), osc_row()]
     print("| Check | Result | Detail |\n|---|---|---|")
     for name, ok, detail in rows:
         print(f"| {name} | {'PASS' if ok else 'FAIL'} | {detail} |")

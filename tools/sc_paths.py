@@ -6,6 +6,8 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import threading
+import time
 
 if sys.platform == "darwin":
     DEFAULT_PATHS = [pathlib.Path("/Applications/SuperCollider.app/Contents/MacOS/sclang"),
@@ -33,3 +35,26 @@ def run_sclang(script, *args, timeout=120) -> subprocess.CompletedProcess:
     """Run an .scd file to completion (the script must end with `0.exit`); stderr is merged into stdout."""
     return subprocess.run([str(find_sclang()), str(script), *map(str, args)], stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, errors="replace", timeout=timeout)
+
+
+def spawn_sclang(script, *args, ready: str, timeout: float = 30.0) -> subprocess.Popen:
+    """Start a long-running .scd and return once it prints `ready`; the caller kills it when done."""
+    proc = subprocess.Popen([str(find_sclang()), str(script), *map(str, args)], stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, errors="replace")
+    lines = []
+
+    def drain():  # for the process's whole life: a full stdout pipe would block sclang
+        for line in proc.stdout:
+            lines.append(line)
+
+    pump = threading.Thread(target=drain, daemon=True)
+    pump.start()
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline and proc.poll() is None:
+        if any(ready in line for line in lines):
+            return proc
+        time.sleep(0.05)
+    proc.kill()
+    proc.wait()
+    pump.join(timeout=5)  # collect what it printed before exiting (e.g. ECHO_WRONG_PORT)
+    raise RuntimeError(f"sclang {script} did not print {ready}:\n" + "".join(lines[-30:]))
