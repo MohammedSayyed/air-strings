@@ -1,0 +1,87 @@
+"""Air Strings toolchain doctor: `.venv/bin/python tools/doctor.py`.
+
+Prints a PASS/FAIL table (Python packages, sclang, SC version, sc3-plugins classes, NRT render)
+and exits 1 if any row fails.
+"""
+
+import importlib.util
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # so `tools` imports as a package when this file runs as a script
+from tools import sc_paths  # noqa: E402
+
+PACKAGES = ("pytest", "numpy", "pythonosc", "soundfile", "scipy", "librosa", "pyloudnorm")
+XATTR_FIX = "xattr -dr com.apple.quarantine ~/Library/Application\\ Support/SuperCollider/Extensions/SC3plugins"
+SC3PLUGINS_HINT = "install sc3-plugins 3.13.0 into ~/Library/Application Support/SuperCollider/Extensions/SC3plugins"
+
+
+def classes_verdict(stdout: str) -> tuple[bool, str]:
+    if "DOCTOR_CLASSES_OK" in stdout:
+        return True, "all 8 classes resolve"
+    missing = re.findall(r"DOCTOR_CLASS_MISSING (\w+)", stdout)
+    return False, f"missing: {', '.join(missing) or 'no class report'}; {SC3PLUGINS_HINT}"
+
+
+def render_verdict(stdout: str, wav: pathlib.Path) -> tuple[bool, str]:
+    if "DOCTOR_RENDER_DONE" not in stdout:
+        return False, "the NRT render never finished"
+    if "not installed" in stdout:
+        return False, f"scsynth reports a UGen 'not installed' (Gatekeeper blocking sc3-plugins?): {XATTR_FIX}"
+    import numpy as np
+    import soundfile as sf
+    try:
+        x, _ = sf.read(str(wav))
+    except (OSError, RuntimeError) as e:
+        return False, f"render unreadable ({e}): {XATTR_FIX}"
+    peak = float(np.abs(x).max()) if x.size else 0.0
+    if not np.isfinite(x).all() or peak <= 0.01:
+        return False, f"render silent or non-finite (peak {peak:.3g}): {XATTR_FIX}"
+    return True, f"1 s DWGPlucked2 pluck, peak {peak:.2f}"
+
+
+def package_row() -> tuple[str, bool, str]:
+    missing = [p for p in PACKAGES if importlib.util.find_spec(p) is None]
+    return "Python packages", not missing, f"missing: {' '.join(missing)}" if missing else " ".join(PACKAGES)
+
+
+def sc_rows() -> list[tuple[str, bool, str]]:
+    try:
+        sclang = sc_paths.find_sclang()
+    except FileNotFoundError as e:
+        return [("sclang", False, " ".join(str(e).split()))]
+    rows = [("sclang", True, str(sclang))]
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = pathlib.Path(tmp) / "doctor.wav"
+        try:
+            out = sc_paths.run_sclang(ROOT / "sc/tests/doctor.scd", wav).stdout
+        except subprocess.TimeoutExpired:
+            return rows + [("doctor.scd", False, "sclang timed out after 120 s (a dialog or a hung scsynth?)")]
+        render = render_verdict(out, wav)
+    m = re.search(r"DOCTOR_SC_VERSION (\S+)", out)
+    version = m.group(1) if m else "unknown"
+    if version.startswith("3.13."):
+        rows.append(("SC version", True, version))
+    elif version.startswith("3.14."):
+        rows.append(("SC version", render[0], f"{version} (3.14.x is allowed only when the render passes, DEC-08)"))
+    else:
+        rows.append(("SC version", False, f"{version}: install SuperCollider 3.13.0 (DEC-08)"))
+    rows.append(("sc3-plugins classes", *classes_verdict(out)))
+    rows.append(("NRT render", *render))
+    return rows
+
+
+def main() -> int:
+    rows = [package_row(), *sc_rows()]
+    print("| Check | Result | Detail |\n|---|---|---|")
+    for name, ok, detail in rows:
+        print(f"| {name} | {'PASS' if ok else 'FAIL'} | {detail} |")
+    return 0 if all(ok for _, ok, _ in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
