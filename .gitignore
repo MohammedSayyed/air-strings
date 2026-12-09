@@ -11,5 +11,3 @@ td/toxes/MediaPipe.tox
 td/toxes/hand_tracking.tox
 # local TouchDesigner MCP component, a dev tool rather than project source
 touchdesigner-mcp-td/
-# TouchDesigner's incremental save writes AirStrings.N.toe beside the project; the committed project is td/AirStrings.toe
-td/*.[0-9]*.toe
