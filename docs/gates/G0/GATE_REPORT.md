@@ -2,11 +2,7 @@
 
 **Date:** 2026-12-09 · **Machine:** MacBook Pro M1 Pro · **TD build:** 099.2025.33230 · **SC version:** 3.13.0 (sc3-plugins 3.13.0) · **Commit:** 8ab7882 (branch `phase-0-foundation`; evidence re-run after the review fixes)
 
-**Status: not green yet.** Two rows miss their thresholds:
-- The OSC (TD) miss comes from TD reading incoming OSC once per frame.
-- The tracking miss has no established cause yet.
-
-Each needs a decision from COBRA (questions 1 and 2 below).
+**Status: not green yet.** The tracking row misses its threshold, and its cause is not established yet (question 2). OSC (TD) passes under DEC-22, decided by COBRA.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
@@ -15,7 +11,7 @@ Each needs a decision from COBRA (questions 1 and 2 below).
 | Doctor | `.venv/bin/python tools/doctor.py` → `doctor.txt` | PASS | all 6 rows PASS. Run with TD's `io/osc_in` off, because the doctor needs port 7401. |
 | Versions | `doctor.txt` + TD build via MCP `get_td_info` | PASS | TD 099.2025.33230 (≥ 2025.32460); SC 3.13.0; sc3-plugins 3.13.0; all eight classes resolve |
 | OSC (Python) | `doctor.txt` | PASS | avg 0.13 ms, p95 0.20 ms, 0 / 50 lost |
-| OSC (TD) | `debug/ping` × 20 → `td_measurements.md`, `td_rtt.png`, `td_rtt_pings.csv` | **FAIL** | 20 / 20 pongs, avg 16.65 ms = exactly one frame at 60 fps. See question 1. |
+| OSC (TD) | `debug/ping` × 20 → `td_measurements.md`, `td_rtt.png`, `td_rtt_pings.csv` | PASS (DEC-22) | 20 / 20 pongs, avg 16.65 ms = exactly one frame at 60 fps, within one frame + 5 ms (21.7 ms). |
 | Tracking | `td_mediapipe_preview.png`, `td_measurements.md`, `td_tracking_runs.csv`, `td_rate_probe.py` | **FAIL** | Both hands tracked and landmarks drawn. Rate is 21.8–22.8 Hz against the ≥ 25 Hz threshold. See question 2. |
 | TD performance | `td_perform.png`, `td_measurements.md` | PASS | 59.7 fps mean (min 55.0) at 1280×720 with MediaPipe on |
 | Python path | reopen test via MCP, `td_measurements.md` | PASS (MCP) | After a reopen with the module and path cleared, `core/startup` re-imported `airstrings` 0.1.0. COBRA to check the textport line by eye. |
@@ -49,7 +45,7 @@ Each needs a decision from COBRA (questions 1 and 2 below).
 9. **The MCP web server listens on 127.0.0.1 only.** This is the `localaddress` parameter of `/mcp_webserver_base/mpc_webserver`; before the review it listened on every interface. See question 4.
 
 ## Questions for COBRA
-1. **OSC (TD) is limited by the frame, not the network (proposed DEC-22).** The OSC In DAT runs its callback when it cooks, once per frame, so every pong waits for the next frame: 16.65 ms against a 16.67 ms frame. The transport takes 0.06–0.20 ms, and TD → SC messages leave at once, so a pluck's sound is not delayed.
+1. **Decided: DEC-22 (COBRA, 2026-12-09).** OSC (TD) is limited by the frame, not the network. The OSC In DAT runs its callback when it cooks, once per frame, so every pong waits for the next frame: 16.65 ms against a 16.67 ms frame. The transport takes 0.06–0.20 ms, and TD → SC messages leave at once, so a pluck's sound is not delayed.
    - **Proposal:** "OSC (TD)" passes when all 20 pongs return and the average is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). The < 5 ms limit stays on the doctor's transport row.
 2. **Tracking is 21.8–22.8 Hz, under the 25 Hz threshold (proposed DEC-23).** The camera gives 30 fps, so about 1 frame in 4 gets no result. MediaPipe reports ~26 ms per result, shorter than the 33 ms frame, so detection time alone doesn't explain the loss. Frames are lost elsewhere in the plugin's pipeline: the frame grab, the overlay drawing, or the hand-off to TD. Options:
    - (b) I measure two cheap variants while your hands are in view (~15 s each): MediaPipe's overlay drawing off, and 960×540 input. This is the option that can find the cause. P0-R06 fixes 1280×720, so nothing changes without your OK.

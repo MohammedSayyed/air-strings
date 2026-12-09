@@ -228,6 +228,7 @@ Phases 1 and 2 can run in parallel after G0. **A phase is done only when its gat
 | DEC-19 | Limiter lookahead 2 ms (4 ms delay) instead of v1's 10 ms (20 ms delay, which alone would have broken the latency budget). | Claude (measured) | Final |
 | DEC-20 | Voices free themselves (`DetectSilence`, −100 dBFS for 0.25 s); measured lifetimes 3.8 s (A♭6) to 12 s (E♭2). | Claude (measured) | Final |
 | DEC-21 | Register unchanged: the reel's rule already puts a full-width string at E♭2, a drop-tuned metal register. | Claude | Proposed |
+| DEC-22 | G0 "OSC (TD)" passes when all pings return and the average round trip is ≤ one frame + 5 ms (≤ 21.7 ms at 60 fps). TD runs OSC In DAT callbacks once per frame, so the TD figure is frame-bound (measured 16.65 ms = one frame); the < 5 ms transport limit stays on the doctor row (measured 0.06–0.20 ms). | COBRA | Final |
 
 New decisions go here with an ID, and COBRA approves any change to a decision marked Final.
 
