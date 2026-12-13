@@ -16,6 +16,7 @@ The plugin's helper channels and gesture classifier are not used: pinch and pose
 """
 
 import json
+import math
 
 import numpy as np
 
@@ -45,16 +46,75 @@ def read_hands(source_op) -> list[RawHand]:
     return parse_hands(source_op.text, DEFAULT)
 
 
-def hands_to_tables(states, hands_dat, joints_dat):
-    """One row per hand in `hands` (HANDS_COLUMNS) and 21 rows per hand in `joints` (id, i, x, y)."""
+def hands_to_tables(states, hands_dat):
+    """One row per hand in `hands` (HANDS_COLUMNS)."""
     hands_dat.clear()
     hands_dat.appendRow(HANDS_COLUMNS)
-    joints_dat.clear()
-    joints_dat.appendRow(["id", "i", "x", "y"])
     for s in states:
         lm = s.landmarks
         ext = [finger_extension(lm, f, metric_mode(lm, DEFAULT)) for f in FINGERS]
         hands_dat.appendRow([s.id, int(s.stale), int(s.pinch.active), s.pinch.ratio, *s.pinch.point, *s.index_tip,
                              *s.thumb_tip, s.posture.posture.value, *ext, *s.palm, s.speed])
-        for i, (x, y) in enumerate(lm[:, :2]):
-            joints_dat.appendRow([s.id, i, x, y])
+
+
+# ---- overlay (P2-R09): instance rows for two Geometry COMPs, a unit rectangle and a unit disc ----
+BONES = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8), (5, 9), (9, 10), (10, 11), (11, 12),
+         (9, 13), (13, 14), (14, 15), (15, 16), (13, 17), (0, 17), (17, 18), (18, 19), (19, 20)]  # MediaPipe order
+PX_REF_WIDTH = 1280  # Appendix C.6: px values are at 1280 wide and scale with the frame width
+RING_SEGMENTS = 32  # a ring is drawn as this many short segments: smoothness, not a tunable
+SEG_COLUMNS = ["tx", "ty", "rz", "sx", "sy", "cr", "cg", "cb", "tz"]
+DISC_COLUMNS = ["tx", "ty", "sx", "sy", "cr", "cg", "cb", "tz"]
+LAYER = {"bone": 0.0, "joint": 0.001, "ring": 0.002, "palm": 0.003}  # draw order toward the camera
+POSE_ROLE = {"OPEN": "GROWL", "FIST": "WHAMMY", "HORNS": "WOBBLE"}  # brief §6; Phase 3 owns roles
+
+
+def _rgb(hex_color):
+    return [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+
+def _segment(a, b, width, rgb, layer):
+    (x0, y0), (x1, y1) = a, b
+    return [(x0 + x1) / 2, (y0 + y1) / 2, math.degrees(math.atan2(y1 - y0, x1 - x0)),
+            math.hypot(x1 - x0, y1 - y0), width, *rgb, LAYER[layer]]
+
+
+def _ring(center, radius, stroke, rgb, layer):
+    pts = [(center[0] + radius * math.cos(2 * math.pi * k / RING_SEGMENTS),
+            center[1] + radius * math.sin(2 * math.pi * k / RING_SEGMENTS)) for k in range(RING_SEGMENTS + 1)]
+    segs = [_segment(pts[k], pts[k + 1], stroke, rgb, layer) for k in range(RING_SEGMENTS)]
+    for s in segs:
+        s[3] += stroke  # overlap the joints so the ring has no gaps
+    return segs
+
+
+def overlay_rows(states, config) -> dict:
+    """Segments (bones, tip rings, palm ring), discs (joints) and labels (x, y, text) in drawn space: x right, y up."""
+    px, aspect = 1 / PX_REF_WIDTH, config.frame_aspect
+    segs, discs, labels = [], [], []
+    for s in states:
+        p = [(float(x), aspect - float(y)) for x, y in s.landmarks[:, :2]]
+        segs += [_segment(p[a], p[b], config.bone_width * px, _rgb(config.bone_color), "bone") for a, b in BONES]
+        d = 2 * config.joint_radius * px
+        discs += [[x, y, d, d, *_rgb(config.joint_color), LAYER["joint"]] for x, y in p]
+        ring = _rgb(config.ring_pinch if s.pinch.active else config.ring_idle)
+        for tip in (4, 8):
+            segs += _ring(p[tip], config.ring_radius * px, config.ring_stroke * px, ring, "ring")
+        pose = s.posture.posture.value
+        if pose in POSE_ROLE:
+            segs += _ring((s.palm[0], aspect - s.palm[1]), config.role_ring_radius, config.role_ring_width * px,
+                          _rgb(dict(config.role_colors)[POSE_ROLE[pose]]), "palm")
+        mode = metric_mode(s.landmarks, config)
+        ext = " ".join(f"{f[0]} {finger_extension(s.landmarks, f, mode, config):.2f}" for f in FINGERS)
+        labels.append((p[0][0], p[0][1], f"id {s.id} {pose}{' (stale)' if s.stale else ''}\n{ext}"))
+    return {"segments": segs, "discs": discs, "labels": labels}
+
+
+def overlay_to_tables(states, config, segments_dat, discs_dat) -> list:
+    """Fills the two instance tables; returns the labels for the label TOPs."""
+    rows = overlay_rows(states, config)
+    for dat, cols, key in ((segments_dat, SEG_COLUMNS, "segments"), (discs_dat, DISC_COLUMNS, "discs")):
+        dat.clear()
+        dat.appendRow(cols)
+        for row in rows[key]:
+            dat.appendRow(row)
+    return rows["labels"]
