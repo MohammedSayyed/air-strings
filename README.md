@@ -42,7 +42,7 @@ A hand-tracked instrument in TouchDesigner with a SuperCollider voice. It recrea
 
 ## How to use it with Claude Code
 1. Create the project folder (e.g. `~/Projects/air-strings`) and copy this pack's contents into it.
-2. Install the tools listed in Phase 0 §2 (TouchDesigner 2025, MediaPipe plugin, SuperCollider 3.13.0 + sc3-plugins 3.13.0, Python 3.11).
+2. Install the tools listed in Phase 0 §2 (TouchDesigner 2025, MediaPipe plugin, SuperCollider 3.14.1 + sc3-plugins 3.13.0, Python 3.11).
 3. Open Claude Code in the folder with your TouchDesigner MCP server connected and TouchDesigner running.
 4. First prompt: *"Read CLAUDE.md and docs/prd/00_MASTER_BRIEF.md, then start Phase 0 from docs/prd/01_PHASE_0_FOUNDATION.md."*
 5. At the end of each phase, review `docs/gates/GN/GATE_REPORT.md`, try it yourself, then sign off (or send it back) before saying *"Start Phase N+1."*

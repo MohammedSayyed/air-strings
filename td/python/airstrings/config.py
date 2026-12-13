@@ -121,6 +121,7 @@ class Config:
     tempo_max: float = 200.0
     expr_send_eps_w: float = 0.01
     expr_send_eps_st: float = 0.02
+    osc_latency_ms: int = 30
 
     # Engine auto-start (Phase 5)
     sclang_path: str = ""  # empty = auto-detect

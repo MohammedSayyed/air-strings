@@ -1,0 +1,126 @@
+{
+ "name": "probe",
+ "duration": 30.0,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 1,
+   "midi": 39,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 2,
+   "midi": 48,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 3,
+   "midi": 60,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 4,
+   "midi": 72,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 5,
+   "midi": 84,
+   "pan": 0.0
+  },
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 6,
+   "midi": 92,
+   "pan": 0.0
+  },
+  {
+   "t": 0.2,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.15,
+   "force": 0.7
+  },
+  {
+   "t": 4.7,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  },
+  {
+   "t": 5.2,
+   "op": "pluck",
+   "string": 2,
+   "pos": 0.15,
+   "force": 0.7
+  },
+  {
+   "t": 9.7,
+   "op": "mute",
+   "string": 2,
+   "release": 0.035
+  },
+  {
+   "t": 10.2,
+   "op": "pluck",
+   "string": 3,
+   "pos": 0.15,
+   "force": 0.7
+  },
+  {
+   "t": 14.7,
+   "op": "mute",
+   "string": 3,
+   "release": 0.035
+  },
+  {
+   "t": 15.2,
+   "op": "pluck",
+   "string": 4,
+   "pos": 0.15,
+   "force": 0.7
+  },
+  {
+   "t": 19.7,
+   "op": "mute",
+   "string": 4,
+   "release": 0.035
+  },
+  {
+   "t": 20.2,
+   "op": "pluck",
+   "string": 5,
+   "pos": 0.15,
+   "force": 0.7
+  },
+  {
+   "t": 24.7,
+   "op": "mute",
+   "string": 5,
+   "release": 0.035
+  },
+  {
+   "t": 25.2,
+   "op": "pluck",
+   "string": 6,
+   "pos": 0.15,
+   "force": 0.7
+  },
+  {
+   "t": 29.7,
+   "op": "mute",
+   "string": 6,
+   "release": 0.035
+  }
+ ]
+}

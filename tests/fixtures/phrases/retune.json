@@ -1,0 +1,134 @@
+{
+ "name": "retune",
+ "duration": 6.0,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 1,
+   "midi": 62,
+   "pan": 0.0
+  },
+  {
+   "t": 0.3,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.2,
+   "force": 0.8
+  },
+  {
+   "t": 1.0,
+   "op": "tune",
+   "string": 1,
+   "midi": 63
+  },
+  {
+   "t": 1.2,
+   "op": "tune",
+   "string": 1,
+   "midi": 67
+  },
+  {
+   "t": 1.4,
+   "op": "tune",
+   "string": 1,
+   "midi": 68
+  },
+  {
+   "t": 1.6,
+   "op": "tune",
+   "string": 1,
+   "midi": 72
+  },
+  {
+   "t": 1.8,
+   "op": "tune",
+   "string": 1,
+   "midi": 74
+  },
+  {
+   "t": 2.0,
+   "op": "tune",
+   "string": 1,
+   "midi": 75
+  },
+  {
+   "t": 2.2,
+   "op": "tune",
+   "string": 1,
+   "midi": 79
+  },
+  {
+   "t": 2.4,
+   "op": "tune",
+   "string": 1,
+   "midi": 80
+  },
+  {
+   "t": 2.6,
+   "op": "tune",
+   "string": 1,
+   "midi": 84
+  },
+  {
+   "t": 2.8,
+   "op": "tune",
+   "string": 1,
+   "midi": 80
+  },
+  {
+   "t": 3.0,
+   "op": "tune",
+   "string": 1,
+   "midi": 79
+  },
+  {
+   "t": 3.2,
+   "op": "tune",
+   "string": 1,
+   "midi": 75
+  },
+  {
+   "t": 3.4,
+   "op": "tune",
+   "string": 1,
+   "midi": 74
+  },
+  {
+   "t": 3.6,
+   "op": "tune",
+   "string": 1,
+   "midi": 72
+  },
+  {
+   "t": 3.8,
+   "op": "tune",
+   "string": 1,
+   "midi": 68
+  },
+  {
+   "t": 4.0,
+   "op": "tune",
+   "string": 1,
+   "midi": 67
+  },
+  {
+   "t": 4.2,
+   "op": "tune",
+   "string": 1,
+   "midi": 63
+  },
+  {
+   "t": 4.4,
+   "op": "tune",
+   "string": 1,
+   "midi": 62
+  },
+  {
+   "t": 5.0,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  }
+ ]
+}

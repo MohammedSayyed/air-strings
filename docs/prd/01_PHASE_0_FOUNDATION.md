@@ -4,7 +4,7 @@
 
 **Goal:** A repo and toolchain where TouchDesigner, the MediaPipe plugin, SuperCollider (with sc3-plugins), the Python test suite and OSC all work and are proven by one `doctor` command.
 **Architecture:** see brief §4. This phase builds only the skeleton: empty components, the Python path, the OSC round trip and tracking visible on screen.
-**Tech stack:** TouchDesigner 2025 Official, MediaPipe TD plugin, SuperCollider 3.13.0 + sc3-plugins 3.13.0, Python 3.11 venv (pytest, numpy, python-osc, soundfile, scipy, librosa, pyloudnorm).
+**Tech stack:** TouchDesigner 2025 Official, MediaPipe TD plugin, SuperCollider 3.14.1 (DEC-24; was 3.13.0) + sc3-plugins 3.13.0, Python 3.11 venv (pytest, numpy, python-osc, soundfile, scipy, librosa, pyloudnorm).
 **Spec:** `docs/prd/00_MASTER_BRIEF.md` (read first), Appendix B (ports), Appendix C (Config fields).
 
 ## Global constraints
@@ -34,9 +34,9 @@
 ## 2. Install notes (do these first, with COBRA)
 - **TouchDesigner 2025 Official**, the latest build from derivative.ca.
 - **MediaPipe plugin:** download `release.zip` from GitHub releases (torinmb/mediapipe-touchdesigner) and copy its `toxes/` to `td/toxes/`.
-- **SuperCollider 3.13.0** (macOS universal build) into `/Applications`.
+- **SuperCollider 3.14.1** (macOS universal build) into `/Applications` (DEC-24; was 3.13.0).
 - **sc3-plugins 3.13.0** (macOS universal): unzip into `~/Library/Application Support/SuperCollider/Extensions/SC3plugins`, then run `xattr -dr com.apple.quarantine ~/Library/Application\ Support/SuperCollider/Extensions/SC3plugins`.
-- **Windows laptop** (optional): SC 3.13.0 installer; copy sc3-plugins into `%LOCALAPPDATA%\SuperCollider\Extensions`.
+- **Windows laptop** (optional): SC 3.14.1 installer (DEC-24); copy sc3-plugins into `%LOCALAPPDATA%\SuperCollider\Extensions`.
 - **Python:** `python3.11 -m venv .venv && .venv/bin/pip install pytest numpy python-osc soundfile scipy librosa pyloudnorm`.
 
 ## 3. Tasks
@@ -163,7 +163,7 @@ def test_ping_roundtrip_under_5ms(echo_server):
 |---|---|---|
 | Unit tests | `.venv/bin/pytest -q` | all green |
 | Doctor | `.venv/bin/python tools/doctor.py > docs/gates/G0/doctor.txt` | every row PASS |
-| Versions | doctor output + TD About box | TD ≥ 2025.32460; SC 3.13.0 (or 3.14.x with doctor PASS); sc3-plugins 3.13.0; all eight classes present |
+| Versions | doctor output + TD About box | TD ≥ 2025.32460; SC 3.14.1 or later 3.14.x (DEC-24); sc3-plugins 3.13.0; all eight classes present |
 | OSC (Python) | doctor | avg < 5 ms, p95 < 10 ms, 0 lost |
 | OSC (TD) | `debug/ping` × 20 | avg < 5 ms |
 | Tracking | screenshot + update-rate measurement | both hands tracked, landmarks drawn, ≥ 25 Hz |
@@ -178,7 +178,7 @@ def test_ping_roundtrip_under_5ms(echo_server):
 ## 6. Risks
 | Risk | Mitigation |
 |---|---|
-| sc3-plugins don't load on SC 3.14.x | DEC-08: install 3.13.0, the known-compatible pair. |
+| sc3-plugins don't load on SC 3.14.x | Checked in G1 (DEC-24): sc3-plugins 3.13.0 load and pass on 3.14.1; the plugin interface did not change. |
 | MediaPipe can't get 60 fps from the camera | Accept 30 fps (latency +15 ms); record the actual rate in the report. |
 | TD Python can't find the package | `core/startup` must run on start; check `project.folder` points at `td/`. |
 

@@ -1,0 +1,7 @@
+sclang: /Users/mohammedfarooquesayyed/Applications/SuperCollider-3.14.1/SuperCollider.app/Contents/MacOS/sclang
+run 1: 1 passed in 16.98s  load average 13.1 / 14.7 / 14.9  scsynth late bundles: none
+run 2: 1 passed in 15.94s  load average 11.3 / 14.3 / 14.7  scsynth late bundles: none
+run 3: 1 passed in 16.19s  load average 9.6 / 13.7 / 14.5  scsynth late bundles: none
+run 4: 1 passed in 15.94s  load average 10.9 / 13.8 / 14.5  scsynth late bundles: none
+run 5: 1 passed in 16.14s  load average 9.4 / 13.3 / 14.3  scsynth late bundles: none
+5 of 5 runs passed

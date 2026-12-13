@@ -8,7 +8,7 @@
 - One FX synth (cab → growl → room → limiter) reads it.
 - A control bus carries the whammy bend to every voice.
 - Every string owns at most one live voice.
-**Tech stack:** SuperCollider 3.13.0, sc3-plugins 3.13.0 (`DWGPlucked2`, `JPverb`), core `BEQSuite`, `DetectSilence`, `Limiter`, `RandID`/`RandSeed`; Python 3.11 + python-osc, soundfile, librosa, pyloudnorm, scipy for tests.
+**Tech stack:** SuperCollider 3.14.1 (DEC-24; was 3.13.0), sc3-plugins 3.13.0 (`DWGPlucked2`, `JPverb`), core `BEQSuite`, `DetectSilence`, `Limiter`, `RandID`/`RandSeed`; Python 3.11 + python-osc, soundfile, librosa, pyloudnorm, scipy for tests.
 **Spec:**
 - The brief (especially §5 B3–B10 and §8) and Appendix B (normative API).
 - Appendix C.5 for the preset values.
@@ -156,7 +156,8 @@ def test_dynamics_force_matters(render, preset):                  # reference B:
     peaks = [level_db(w, 0.3 + 2 * i, 0.5 + 2 * i) for i in range(4)]
     later = [level_db(w, 1.25 + 2 * i, 1.35 + 2 * i, "mean") for i in range(4)]
     assert all(b > a for a, b in zip(peaks, peaks[1:]))
-    assert peaks[-1] - peaks[0] >= 9 and later[-1] - later[0] >= 15
+    peak_min = 8 if preset == "electric_C_brostep" else 9         # C's reference measures 8.2 dB (COBRA, 2026-12-09)
+    assert peaks[-1] - peaks[0] >= peak_min and later[-1] - later[0] >= 15
 
 @pytest.mark.parametrize("preset", AMP_PER_STRING)
 def test_amp_per_string_keeps_chords_clean(render, preset):       # reference: −139 dB
@@ -283,6 +284,7 @@ def test_wobble_is_continuous_and_beat_locked(render):            # reference: m
 | Live API | `.venv/bin/pytest tests/sc/test_osc_api.py -q` | all pass; 0 `FAILURE` lines in the log |
 | Load + lifetime | `.venv/bin/pytest tests/sc/test_engine_load.py -q` (incl. `slow`) | avgCPU < 35 % (24) and < 50 % (48); flood survives; voices back to 0 within 20 s |
 | Latency (engine) | `/as/ping` RTT with the engine running; onset test | RTT < 5 ms average; onset ≤ 10 ms (incl. the 4 ms limiter) |
+| Live timing (DEC-23, added 2026-12-09) | `.venv/bin/pytest tests/sc/test_live_timing.py -q`: `mute.json` played live in stamped bundles and recorded from its t = 0. Run on a **quiet machine**: one TouchDesigner, the repo's `out/` excluded from Spotlight, nothing heavy in the background (COBRA, 2026-12-09) | 5 runs in a row pass. In each run, every pluck onset is within ± 15 ms of its phrase time and every chug gap is ≥ 30 dB on the full output (offline render 35–36 dB) |
 | Listening | `live_electric_B.wav` vs the reference and audition WAVs | COBRA: "same instrument"; DEC-17 confirmed or changed |
 | Evidence | `docs/gates/G1/`: pytest logs, live WAV, stats output, a metrics table next to `calibration.json` | committed |
 

@@ -1,0 +1,104 @@
+{
+ "name": "growl_off",
+ "duration": 5.5,
+ "events": [
+  {
+   "t": 0.0,
+   "op": "new",
+   "string": 1,
+   "midi": 39,
+   "pan": 0.0
+  },
+  {
+   "t": 0.2,
+   "op": "pluck",
+   "string": 1,
+   "pos": 0.12,
+   "force": 0.95
+  },
+  {
+   "t": 0.6,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.0
+  },
+  {
+   "t": 0.8,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.0
+  },
+  {
+   "t": 1.1,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.1
+  },
+  {
+   "t": 1.4,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.2
+  },
+  {
+   "t": 1.7,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.3
+  },
+  {
+   "t": 2.0,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.4
+  },
+  {
+   "t": 2.3,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.5
+  },
+  {
+   "t": 2.6,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.6
+  },
+  {
+   "t": 2.9,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.7
+  },
+  {
+   "t": 3.2,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.8
+  },
+  {
+   "t": 3.5,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 0.9
+  },
+  {
+   "t": 3.8,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 1.0
+  },
+  {
+   "t": 4.2,
+   "op": "growl",
+   "depth": 0.0,
+   "w": 1.0
+  },
+  {
+   "t": 4.8,
+   "op": "mute",
+   "string": 1,
+   "release": 0.035
+  }
+ ]
+}
