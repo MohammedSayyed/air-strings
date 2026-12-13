@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 
@@ -28,3 +29,14 @@ def test_parse_hands_converts_to_frame_widths():
 
 def test_parse_hands_empty_inputs():
     assert parse_hands(NO_HANDS, DEFAULT) == [] and parse_hands("", DEFAULT) == []
+
+
+def test_parse_hands_sample():                                # one live result from the plugin (camera on, COBRA's hand)
+    text = (Path(__file__).parent / "fixtures" / "mediapipe_hands_sample.json").read_text()
+    hands = parse_hands(text, DEFAULT)
+    assert len(hands) == len(json.loads(text)["gestureResults"]["landmarks"]) >= 1
+    for h in hands:
+        assert h.landmarks.shape == (21, 3) and h.label in ("Left", "Right")
+        assert (0 <= h.landmarks[:, 0]).all() and (h.landmarks[:, 0] <= 1).all()
+        assert (0 <= h.landmarks[:, 1]).all() and (h.landmarks[:, 1] <= DEFAULT.frame_aspect).all()
+        assert h.landmarks[:, 2].any()                         # the plugin gives z
