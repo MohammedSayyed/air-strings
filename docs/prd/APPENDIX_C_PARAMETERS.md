@@ -144,7 +144,9 @@ Tune *design* and *model* values in Phase 5.
 |---|---|---|---|
 | BG_BRIGHTNESS / BG_SATURATION | −15 % / −20 % | design | so the glow reads |
 | BONE_COLOR / JOINT_COLOR | #2DB83D / #B5121B | reel | REF-V08 |
-| RING_IDLE / RING_PINCH | #FFFFFF / #FF9A3C | reel | ring radius 9 px, stroke 2 px |
+| RING_IDLE / RING_PINCH | #FFFFFF / #FF9A3C | reel | thumb and index tip rings |
+| BONE_WIDTH / JOINT_RADIUS | 3 px / 4 px | reel | REF-V08, P4-R02 (added in Phase 2, COBRA 2026-12-13) |
+| RING_RADIUS / STROKE | 9 px / 2 px | reel | tip rings (added in Phase 2, COBRA 2026-12-13) |
 | CORE_WIDTH | 2.5 px | reel | white core |
 | ENDPOINT_RING_RADIUS | 6 px | reel | |
 | END_CAP | from −0.012 W (non-ruler side) to the ruler line | reel | perpendicular bar |

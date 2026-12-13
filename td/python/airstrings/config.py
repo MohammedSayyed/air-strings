@@ -58,6 +58,10 @@ class Config:
     joint_color: str = "#B5121B"
     ring_idle: str = "#FFFFFF"
     ring_pinch: str = "#FF9A3C"
+    bone_width: float = 3.0
+    joint_radius: float = 4.0
+    ring_radius: float = 9.0
+    ring_stroke: float = 2.0
     core_width: float = 2.5
     endpoint_ring_radius: float = 6.0
     end_cap: float = -0.012  # W on the non-ruler side; the cap runs from here to the ruler line
