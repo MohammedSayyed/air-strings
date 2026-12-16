@@ -2,20 +2,20 @@
 
 **Date:** 2026-12-16 · **Machine:** MacBook Pro M1 Pro · **TD build:** 2025.33230 · **SC version:** 3.14.1 (not used in Phase 2) · **Commit:** branch `phase-2-hand-input`, the commit that adds this report
 
-**Status: waiting for COBRA.** Pose results are accepted as measured (DEC-25, COBRA, 2026-12-16). Two checks still fail and need a decision: false pinches from fists (question 1) and TD fps in session_01 (question 2).
+**Status: CLOSED, signed off by COBRA on 2026-12-16. Phase 2 is complete.** Pose results are accepted as measured (DEC-25). Two checks stay open and are refined later (DEC-26): false pinches from fists (question 1) and TD fps in session_01 (question 2). PINCH_INDEX_EXT_MIN stays 0.45.
 
 ## Result
 | Check (from the phase PRD §4) | Method / evidence file | Result | Notes |
 |---|---|---|---|
 | Unit tests | `.venv/bin/pytest -q` → `pytest.txt` | PASS for Phase 2 · 1 known-marginal SC failure | 168 passed, 1 failed, 1 skipped. The failure is `test_preset_switch_no_pop` (SC, Phase 1), the test G1 deviation 15 records as marginal; it ran while TD replayed unthrottled. Alone on a quiet machine it passed 3 of 3 (`pytest_no_pop_rerun.txt`). Phase 2's own tests: all pass. |
 | Pinch reliability | live, session_01: 10 cued pinches per hand → `g2_scores.md`, `edges_session_01.txt` | PASS | 20/20 cues produce an `on` edge (`sims.txt`). The orange ring follows `pinch.active` (`test_overlay_rows_pinch_and_pose_colours`); it was not checked frame by frame live. |
-| False pinches | live, session_01: 30 s of pointing, waving, plucking and fists | **FAIL** | 7 `on` edges, all from fists. Question 1. |
+| False pinches | live, session_01: 30 s of pointing, waving, plucking and fists | **OPEN (DEC-26)** | 7 `on` edges, all from fists. Question 1. |
 | Pose reliability | live, session_02: 10 entries per pose per hand → `g2_scores.md` | **ACCEPTED (DEC-25)** | 50/60 entered within 300 ms of making the pose (median 100 ms, max 300 ms). See Measurements. |
 | False poses | live, session_02: 60 s of plucking, drawing, hovering | **ACCEPTED (DEC-25)** | 4 OPEN `enter` edges in each run, all while hovering with flat, spread hands. |
 | Real-hand margins | `posture_extensions.csv`, `posture_extensions_retest.csv` → `margins.md` | PASS with notes | Deliberate poses clear every C.7 enter threshold in 93–100 % of held frames. A hovering hand passes all four OPEN rules in 75–90 % of frames (DEC-25). No threshold change is proposed. |
 | Identity | live, session_01: 5 crossings → `g2_scores.md`, `sims.txt` | PASS | Ids never swap. A hand that MediaPipe drops for longer than 150 ms during a crossing comes back with a new id; see Measurements. |
 | Overlay | `td_overlay_chops_replay.png` (replay, final code) and `td_overlay_render.png` vs REF-V08 | PASS | Green bones, red joints, white index and thumb rings (orange when pinching), the palm ring in the pose colour. The id/pose labels are Text TOPs composited over the feed, so they are not in these overlay-only images; no camera frame is committed. |
-| Performance | `perf.md` (from `g2_perf.py`), `td_replay/*_adapter_ms.csv` | **adapter PASS · fps FAIL in session_01** | Adapter mean 0.67–0.96 ms per session pass (< 1 ms). TD fps 54.7 in session_01, 59.2 and 58.6 in the session_02 runs (≥ 55). Question 2. |
+| Performance | `perf.md` (from `g2_perf.py`), `td_replay/*_adapter_ms.csv` | **adapter PASS · fps OPEN (DEC-26)** | Adapter mean 0.67–0.96 ms per session pass (< 1 ms). TD fps 54.7 in session_01, 59.2 and 58.6 in the session_02 runs (≥ 55). Question 2. |
 | Replay | `td_replay/*.tsv` (two TD passes per session, `g2_replay.py`) → `replay_check.txt` | PASS | Two TD passes per session give identical edges tables, and both equal the pure-Python replay of the same file: session_01 73 edges, session_02_postures 237, session_02_retest 146. |
 | Evidence | `docs/gates/G2/`, `tests/fixtures/live/` | PASS | Listed at the end. |
 
@@ -67,6 +67,8 @@
 9. **Speed is not the One Euro's dx.** HandInput low-passes |Δ filtered wrist| / max(dt, DT_MIN) at ONE_EURO_D_CUTOFF (Phase 2 ledger ruling). The textbook dx reads about 2× the true speed, and a raw-sample dx breaks the PRD's 0.02 lag test.
 
 ## Questions for COBRA
+Answered 2026-12-16: close the gate now and refine questions 1–3 later (DEC-26). Nothing below changes Config yet.
+
 1. **False pinches from fists (FAIL).** PINCH_INDEX_EXT_MIN 0.45 lets 7 fists through in session_01's no-pinch block. Replays at other values (`sims.txt`):
 
    | PINCH_INDEX_EXT_MIN | cued pinches | false pinches (session_01) | pinches during FIST cues (session_02 runs) |
@@ -100,4 +102,4 @@
 - **Recordings** (`tests/fixtures/live/`): `session_01.jsonl`, `session_02_postures.jsonl`, `session_02_retest.jsonl`.
 
 ## Sign-off
-- [ ] COBRA has tried it and approves this gate. Signature / date:
+- [x] COBRA has tried it and approves this gate. Signature / date: COBRA, 2026-12-16 ("We can refine it later let's close this first"; DEC-25, DEC-26)
