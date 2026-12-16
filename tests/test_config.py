@@ -19,6 +19,7 @@ def test_config_defaults_match_appendix_c():
     assert DEFAULT.pinch_index_ext_min == 0.45
     assert DEFAULT.camera_on_at_start is False
     assert DEFAULT.osc_latency_ms == 30          # DEC-23
+    assert (DEFAULT.bone_width, DEFAULT.joint_radius, DEFAULT.ring_radius, DEFAULT.ring_stroke) == (3.0, 4.0, 9.0, 2.0)
 
 def test_config_is_frozen():
     with pytest.raises(FrozenInstanceError):
@@ -49,5 +50,5 @@ def appendix_c_names():
 
 def test_config_has_every_appendix_c_name():
     names = appendix_c_names()
-    assert len(names) == 100  # C.1 8, C.2 9, C.3 6, C.4 11, C.6 35, C.7 31
+    assert len(names) == 104  # C.1 8, C.2 9, C.3 6, C.4 11, C.6 39, C.7 31
     assert [n for n in names if not hasattr(DEFAULT, n.lower())] == []
