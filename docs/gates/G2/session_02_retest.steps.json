@@ -1,0 +1,920 @@
+[
+ {
+  "kind": "wait",
+  "text": "SESSION 2: LEFT hand OPEN x10. Show your left hand, other hand down\n(waiting for your hand in view)",
+  "t0": 5860.466666666666,
+  "t1": 5860.966666666666,
+  "hands": 1
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand OPEN x10. Show your left hand, other hand down\nstarting in 3",
+  "t0": 5860.966666666666,
+  "t1": 5861.983333333334
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand OPEN x10. Show your left hand, other hand down\nstarting in 2",
+  "t0": 5861.983333333334,
+  "t1": 5862.983333333334
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand OPEN x10. Show your left hand, other hand down\nstarting in 1",
+  "t0": 5862.983333333334,
+  "t1": 5863.983333333334
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (1/10)   other hand down",
+  "t0": 5863.983333333334,
+  "t1": 5865.983333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5865.983333333334,
+  "t1": 5867.483333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (2/10)   other hand down",
+  "t0": 5867.483333333334,
+  "t1": 5869.483333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5869.483333333334,
+  "t1": 5870.983333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (3/10)   other hand down",
+  "t0": 5870.983333333334,
+  "t1": 5872.983333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5872.983333333334,
+  "t1": 5874.483333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (4/10)   other hand down",
+  "t0": 5874.483333333334,
+  "t1": 5876.483333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5876.483333333334,
+  "t1": 5877.983333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (5/10)   other hand down",
+  "t0": 5877.983333333334,
+  "t1": 5879.983333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5879.983333333334,
+  "t1": 5881.483333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (6/10)   other hand down",
+  "t0": 5881.483333333334,
+  "t1": 5883.483333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5883.483333333334,
+  "t1": 5884.983333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (7/10)   other hand down",
+  "t0": 5884.983333333334,
+  "t1": 5886.983333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5886.983333333334,
+  "t1": 5888.483333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (8/10)   other hand down",
+  "t0": 5888.483333333334,
+  "t1": 5890.483333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5890.483333333334,
+  "t1": 5891.983333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (9/10)   other hand down",
+  "t0": 5891.983333333334,
+  "t1": 5893.983333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5893.983333333334,
+  "t1": 5895.483333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: OPEN PALM, fingers spread  (10/10)   other hand down",
+  "t0": 5895.483333333334,
+  "t1": 5897.483333333334,
+  "hand": "LEFT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5897.483333333334,
+  "t1": 5898.983333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "wait",
+  "text": "SESSION 2: LEFT hand FIST x10. Show your left hand, other hand down\n(waiting for your hand in view)",
+  "t0": 5900.533333333334,
+  "t1": 5901.033333333334,
+  "hands": 1
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand FIST x10. Show your left hand, other hand down\nstarting in 3",
+  "t0": 5901.033333333334,
+  "t1": 5902.033333333334
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand FIST x10. Show your left hand, other hand down\nstarting in 2",
+  "t0": 5902.033333333334,
+  "t1": 5903.033333333334
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand FIST x10. Show your left hand, other hand down\nstarting in 1",
+  "t0": 5903.033333333334,
+  "t1": 5904.033333333334
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (1/10)   other hand down",
+  "t0": 5904.033333333334,
+  "t1": 5906.033333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5906.033333333334,
+  "t1": 5907.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (2/10)   other hand down",
+  "t0": 5907.533333333334,
+  "t1": 5909.533333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5909.533333333334,
+  "t1": 5911.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (3/10)   other hand down",
+  "t0": 5911.033333333334,
+  "t1": 5913.033333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5913.033333333334,
+  "t1": 5914.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (4/10)   other hand down",
+  "t0": 5914.533333333334,
+  "t1": 5916.533333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5916.533333333334,
+  "t1": 5918.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (5/10)   other hand down",
+  "t0": 5918.033333333334,
+  "t1": 5920.033333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5920.033333333334,
+  "t1": 5921.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (6/10)   other hand down",
+  "t0": 5921.533333333334,
+  "t1": 5923.533333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5923.533333333334,
+  "t1": 5925.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (7/10)   other hand down",
+  "t0": 5925.033333333334,
+  "t1": 5927.033333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5927.033333333334,
+  "t1": 5928.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (8/10)   other hand down",
+  "t0": 5928.533333333334,
+  "t1": 5930.533333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5930.533333333334,
+  "t1": 5932.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (9/10)   other hand down",
+  "t0": 5932.033333333334,
+  "t1": 5934.033333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5934.033333333334,
+  "t1": 5935.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: FIST  (10/10)   other hand down",
+  "t0": 5935.533333333334,
+  "t1": 5937.533333333334,
+  "hand": "LEFT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5937.533333333334,
+  "t1": 5939.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "wait",
+  "text": "SESSION 2: LEFT hand HORNS x10. Show your left hand, other hand down\n(waiting for your hand in view)",
+  "t0": 5942.533333333334,
+  "t1": 5943.033333333334,
+  "hands": 1
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand HORNS x10. Show your left hand, other hand down\nstarting in 3",
+  "t0": 5943.033333333334,
+  "t1": 5944.033333333334
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand HORNS x10. Show your left hand, other hand down\nstarting in 2",
+  "t0": 5944.033333333334,
+  "t1": 5945.033333333334
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: LEFT hand HORNS x10. Show your left hand, other hand down\nstarting in 1",
+  "t0": 5945.033333333334,
+  "t1": 5946.033333333334
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (1/10)   other hand down",
+  "t0": 5946.033333333334,
+  "t1": 5948.033333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5948.033333333334,
+  "t1": 5949.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (2/10)   other hand down",
+  "t0": 5949.533333333334,
+  "t1": 5951.533333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5951.533333333334,
+  "t1": 5953.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (3/10)   other hand down",
+  "t0": 5953.033333333334,
+  "t1": 5955.033333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5955.033333333334,
+  "t1": 5956.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (4/10)   other hand down",
+  "t0": 5956.533333333334,
+  "t1": 5958.533333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5958.533333333334,
+  "t1": 5960.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (5/10)   other hand down",
+  "t0": 5960.033333333334,
+  "t1": 5962.033333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5962.033333333334,
+  "t1": 5963.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (6/10)   other hand down",
+  "t0": 5963.533333333334,
+  "t1": 5965.533333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5965.533333333334,
+  "t1": 5967.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (7/10)   other hand down",
+  "t0": 5967.033333333334,
+  "t1": 5969.033333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5969.033333333334,
+  "t1": 5970.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (8/10)   other hand down",
+  "t0": 5970.533333333334,
+  "t1": 5972.533333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5972.533333333334,
+  "t1": 5974.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (9/10)   other hand down",
+  "t0": 5974.033333333334,
+  "t1": 5976.033333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5976.033333333334,
+  "t1": 5977.533333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pose",
+  "text": "LEFT hand: HORNS (index and pinky up)  (10/10)   other hand down",
+  "t0": 5977.533333333334,
+  "t1": 5979.533333333334,
+  "hand": "LEFT",
+  "pose": "HORNS"
+ },
+ {
+  "kind": "relax",
+  "text": "LEFT hand: LOWER it out of view",
+  "t0": 5979.533333333334,
+  "t1": 5981.033333333334,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "wait",
+  "text": "SESSION 2: RIGHT hand OPEN x10. Show your right hand, other hand down\n(waiting for your hand in view)",
+  "t0": 5982.8,
+  "t1": 5983.3,
+  "hands": 1
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: RIGHT hand OPEN x10. Show your right hand, other hand down\nstarting in 3",
+  "t0": 5983.3,
+  "t1": 5984.3
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: RIGHT hand OPEN x10. Show your right hand, other hand down\nstarting in 2",
+  "t0": 5984.3,
+  "t1": 5985.3
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: RIGHT hand OPEN x10. Show your right hand, other hand down\nstarting in 1",
+  "t0": 5985.3,
+  "t1": 5986.3
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (1/10)   other hand down",
+  "t0": 5986.3,
+  "t1": 5988.3,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 5988.3,
+  "t1": 5989.8,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (2/10)   other hand down",
+  "t0": 5989.8,
+  "t1": 5991.8,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 5991.8,
+  "t1": 5993.3,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (3/10)   other hand down",
+  "t0": 5993.3,
+  "t1": 5995.3,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 5995.3,
+  "t1": 5996.8,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (4/10)   other hand down",
+  "t0": 5996.8,
+  "t1": 5998.8,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 5998.8,
+  "t1": 6000.3,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (5/10)   other hand down",
+  "t0": 6000.3,
+  "t1": 6002.3,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6002.3,
+  "t1": 6003.8,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (6/10)   other hand down",
+  "t0": 6003.8,
+  "t1": 6005.8,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6005.8,
+  "t1": 6007.3,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (7/10)   other hand down",
+  "t0": 6007.3,
+  "t1": 6009.3,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6009.3,
+  "t1": 6010.8,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (8/10)   other hand down",
+  "t0": 6010.8,
+  "t1": 6012.8,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6012.8,
+  "t1": 6014.3,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (9/10)   other hand down",
+  "t0": 6014.3,
+  "t1": 6016.3,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6016.3,
+  "t1": 6017.8,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: OPEN PALM, fingers spread  (10/10)   other hand down",
+  "t0": 6017.8,
+  "t1": 6019.8,
+  "hand": "RIGHT",
+  "pose": "OPEN"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6019.8,
+  "t1": 6021.3,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "wait",
+  "text": "SESSION 2: RIGHT hand FIST x10. Show your right hand, other hand down\n(waiting for your hand in view)",
+  "t0": 6021.883333333333,
+  "t1": 6022.383333333333,
+  "hands": 1
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: RIGHT hand FIST x10. Show your right hand, other hand down\nstarting in 3",
+  "t0": 6022.383333333333,
+  "t1": 6023.383333333333
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: RIGHT hand FIST x10. Show your right hand, other hand down\nstarting in 2",
+  "t0": 6023.383333333333,
+  "t1": 6024.383333333333
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 2: RIGHT hand FIST x10. Show your right hand, other hand down\nstarting in 1",
+  "t0": 6024.383333333333,
+  "t1": 6025.383333333333
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (1/10)   other hand down",
+  "t0": 6025.383333333333,
+  "t1": 6027.383333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6027.383333333333,
+  "t1": 6028.883333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (2/10)   other hand down",
+  "t0": 6028.883333333333,
+  "t1": 6030.883333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6030.883333333333,
+  "t1": 6032.383333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (3/10)   other hand down",
+  "t0": 6032.383333333333,
+  "t1": 6034.383333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6034.383333333333,
+  "t1": 6035.883333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (4/10)   other hand down",
+  "t0": 6035.883333333333,
+  "t1": 6037.883333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6037.883333333333,
+  "t1": 6039.383333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (5/10)   other hand down",
+  "t0": 6039.383333333333,
+  "t1": 6041.383333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6041.383333333333,
+  "t1": 6042.883333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (6/10)   other hand down",
+  "t0": 6042.883333333333,
+  "t1": 6044.883333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6044.883333333333,
+  "t1": 6046.383333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (7/10)   other hand down",
+  "t0": 6046.383333333333,
+  "t1": 6048.383333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6048.383333333333,
+  "t1": 6049.883333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (8/10)   other hand down",
+  "t0": 6049.883333333333,
+  "t1": 6051.883333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6051.883333333333,
+  "t1": 6053.383333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (9/10)   other hand down",
+  "t0": 6053.383333333333,
+  "t1": 6055.383333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6055.383333333333,
+  "t1": 6056.883333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pose",
+  "text": "RIGHT hand: FIST  (10/10)   other hand down",
+  "t0": 6056.883333333333,
+  "t1": 6058.883333333333,
+  "hand": "RIGHT",
+  "pose": "FIST"
+ },
+ {
+  "kind": "relax",
+  "text": "RIGHT hand: LOWER it out of view",
+  "t0": 6058.883333333333,
+  "t1": 6060.383333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "wait",
+  "text": "Next: 60 s with NO poses\n(waiting for your hand in view)",
+  "t0": 6060.383333333333,
+  "t1": 6060.883333333333,
+  "hands": 1
+ },
+ {
+  "kind": "countdown",
+  "text": "Next: 60 s with NO poses\nstarting in 3",
+  "t0": 6060.883333333333,
+  "t1": 6061.883333333333
+ },
+ {
+  "kind": "countdown",
+  "text": "Next: 60 s with NO poses\nstarting in 2",
+  "t0": 6061.883333333333,
+  "t1": 6062.883333333333
+ },
+ {
+  "kind": "countdown",
+  "text": "Next: 60 s with NO poses\nstarting in 1",
+  "t0": 6062.883333333333,
+  "t1": 6063.883333333333
+ },
+ {
+  "kind": "no_pose",
+  "text": "No poses. PLUCK the air with your index fingers.",
+  "t0": 6063.883333333333,
+  "t1": 6083.9
+ },
+ {
+  "kind": "no_pose",
+  "text": "No poses. DRAW shapes in the air.",
+  "t0": 6083.9,
+  "t1": 6103.9
+ },
+ {
+  "kind": "no_pose",
+  "text": "No poses. HOVER, relaxed.",
+  "t0": 6103.9,
+  "t1": 6123.9
+ }
+]

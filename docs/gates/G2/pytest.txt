@@ -1,0 +1,33 @@
+....................s.......................F........................... [ 42%]
+........................................................................ [ 84%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+__________________________ test_preset_switch_no_pop ___________________________
+
+fresh = <sc.conftest.Engine object at 0x110a63410>
+tmp_path = PosixPath('/private/var/folders/r8/x0y3241n6qz_qd2xyvghfm240000gp/T/pytest-of-mohammedfarooquesayyed/pytest-71/test_preset_switch_no_pop0')
+
+    def test_preset_switch_no_pop(fresh, tmp_path):                        # RF5
+        fresh.record(tmp_path / "switch.wav")
+        for i, midi in enumerate((48.0, 55.0, 60.0), start=1):
+            fresh.send("/as/string/new", i, midi, 0.0, 0.3)
+            fresh.send("/as/string/pluck", i, 0.2, 0.8)
+        fresh.send("/as/growl", 1.0, 0.5)                                 # the wobble is only heard through the growl
+        fresh.send("/as/wobble", 1, 2)
+        pluck_and_ring(fresh, 1.0)
+        fresh.send("/as/preset", C)
+        pluck_and_ring(fresh, 0.5)
+        w = fresh.stop()
+        t_switch = cliff(w, after=onset(w) + 0.2)                          # the switch mutes the voices: a cliff
+        assert t_switch is not None
+        # a pop is a burst above 6 kHz (retune_transient_db); scan around the switch
+        scores = [v for v in retune_transient_db(w, list(t_switch + np.arange(-0.02, 0.1, 0.005))) if v is not None]
+>       assert scores and max(scores) <= 6
+E       assert ([0.6093436441745226, 3.1994969417599535, 4.353639685617992, 5.023085089462654, 6.088072767439449, 4.753235518535476, ...] and 6.088072767439449 <= 6)
+E        +  where 6.088072767439449 = max([0.6093436441745226, 3.1994969417599535, 4.353639685617992, 5.023085089462654, 6.088072767439449, 4.753235518535476, ...])
+
+tests/sc/test_osc_api.py:440: AssertionError
+=========================== short test summary info ============================
+FAILED tests/sc/test_osc_api.py::test_preset_switch_no_pop - assert ([0.60934...
+1 failed, 168 passed, 1 skipped in 235.13s (0:03:55)
+pytest exit 1

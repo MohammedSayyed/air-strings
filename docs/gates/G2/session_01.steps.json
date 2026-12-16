@@ -1,0 +1,378 @@
+[
+ {
+  "kind": "countdown",
+  "text": "SESSION 1 (pinches) starts in 5. Both hands in view, relaxed.",
+  "t0": 499.9,
+  "t1": 500.9
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 1 (pinches) starts in 4. Both hands in view, relaxed.",
+  "t0": 500.9,
+  "t1": 501.9
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 1 (pinches) starts in 3. Both hands in view, relaxed.",
+  "t0": 501.9,
+  "t1": 502.9
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 1 (pinches) starts in 2. Both hands in view, relaxed.",
+  "t0": 502.9,
+  "t1": 503.9
+ },
+ {
+  "kind": "countdown",
+  "text": "SESSION 1 (pinches) starts in 1. Both hands in view, relaxed.",
+  "t0": 503.9,
+  "t1": 504.9166666666667
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (1/10)",
+  "t0": 504.9166666666667,
+  "t1": 506.4166666666667,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 506.4166666666667,
+  "t1": 507.4166666666667,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (2/10)",
+  "t0": 507.4166666666667,
+  "t1": 508.9166666666667,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 508.9166666666667,
+  "t1": 509.9166666666667,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (3/10)",
+  "t0": 509.9166666666667,
+  "t1": 511.4166666666667,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 511.4166666666667,
+  "t1": 512.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (4/10)",
+  "t0": 512.4333333333333,
+  "t1": 513.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 513.9333333333333,
+  "t1": 514.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (5/10)",
+  "t0": 514.9333333333333,
+  "t1": 516.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 516.4333333333333,
+  "t1": 517.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (6/10)",
+  "t0": 517.4333333333333,
+  "t1": 518.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 518.9333333333333,
+  "t1": 519.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (7/10)",
+  "t0": 519.9333333333333,
+  "t1": 521.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 521.4333333333333,
+  "t1": 522.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (8/10)",
+  "t0": 522.4333333333333,
+  "t1": 523.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 523.9333333333333,
+  "t1": 524.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (9/10)",
+  "t0": 524.9333333333333,
+  "t1": 526.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 526.4333333333333,
+  "t1": 527.4333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "LEFT hand: PINCH thumb and index  (10/10)",
+  "t0": 527.4333333333333,
+  "t1": 528.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "release",
+  "text": "LEFT hand: release, fingers apart",
+  "t0": 528.9333333333333,
+  "t1": 529.9333333333333,
+  "hand": "LEFT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (1/10)",
+  "t0": 529.9333333333333,
+  "t1": 531.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 531.4333333333333,
+  "t1": 532.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (2/10)",
+  "t0": 532.4333333333333,
+  "t1": 533.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 533.9333333333333,
+  "t1": 534.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (3/10)",
+  "t0": 534.9333333333333,
+  "t1": 536.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 536.4333333333333,
+  "t1": 537.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (4/10)",
+  "t0": 537.4333333333333,
+  "t1": 538.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 538.9333333333333,
+  "t1": 539.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (5/10)",
+  "t0": 539.9333333333333,
+  "t1": 541.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 541.4333333333333,
+  "t1": 542.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (6/10)",
+  "t0": 542.4333333333333,
+  "t1": 543.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 543.9333333333333,
+  "t1": 544.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (7/10)",
+  "t0": 544.9333333333333,
+  "t1": 546.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 546.4333333333333,
+  "t1": 547.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (8/10)",
+  "t0": 547.4333333333333,
+  "t1": 548.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 548.9333333333333,
+  "t1": 549.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (9/10)",
+  "t0": 549.9333333333333,
+  "t1": 551.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 551.4333333333333,
+  "t1": 552.4333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "pinch",
+  "text": "RIGHT hand: PINCH thumb and index  (10/10)",
+  "t0": 552.4333333333333,
+  "t1": 553.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "release",
+  "text": "RIGHT hand: release, fingers apart",
+  "t0": 553.9333333333333,
+  "t1": 554.9333333333333,
+  "hand": "RIGHT"
+ },
+ {
+  "kind": "no_pinch",
+  "text": "Do NOT pinch: point, wave, pluck the air, make FISTS.",
+  "t0": 554.9333333333333,
+  "t1": 584.9333333333333
+ },
+ {
+  "kind": "cross",
+  "text": "Cross your hands over each other  (1/5)",
+  "t0": 584.9333333333333,
+  "t1": 587.9333333333333
+ },
+ {
+  "kind": "uncross",
+  "text": "Uncross",
+  "t0": 587.9333333333333,
+  "t1": 589.9333333333333
+ },
+ {
+  "kind": "cross",
+  "text": "Cross your hands over each other  (2/5)",
+  "t0": 589.9333333333333,
+  "t1": 592.9333333333333
+ },
+ {
+  "kind": "uncross",
+  "text": "Uncross",
+  "t0": 592.9333333333333,
+  "t1": 594.9333333333333
+ },
+ {
+  "kind": "cross",
+  "text": "Cross your hands over each other  (3/5)",
+  "t0": 594.9333333333333,
+  "t1": 597.9333333333333
+ },
+ {
+  "kind": "uncross",
+  "text": "Uncross",
+  "t0": 597.9333333333333,
+  "t1": 599.9333333333333
+ },
+ {
+  "kind": "cross",
+  "text": "Cross your hands over each other  (4/5)",
+  "t0": 599.9333333333333,
+  "t1": 602.9333333333333
+ },
+ {
+  "kind": "uncross",
+  "text": "Uncross",
+  "t0": 602.9333333333333,
+  "t1": 604.9333333333333
+ },
+ {
+  "kind": "cross",
+  "text": "Cross your hands over each other  (5/5)",
+  "t0": 604.9333333333333,
+  "t1": 607.9333333333333
+ },
+ {
+  "kind": "uncross",
+  "text": "Uncross",
+  "t0": 607.9333333333333,
+  "t1": 609.9333333333333
+ }
+]

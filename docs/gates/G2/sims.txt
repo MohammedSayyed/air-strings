@@ -1,0 +1,24 @@
+## PINCH_INDEX_EXT_MIN (default 0.45, tune range 0.40-0.60)
+
+- 0.45: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 7
+- 0.55: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 7
+- 0.60: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 5
+- 0.65: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 2
+- 0.70: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 1
+- 0.75: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 0
+- 0.80: session_01 cued pinches LEFT 10/10, RIGHT 10/10; false pinches in the no-pinch 30 s: 0
+- 0.45: session_02_postures (no pinches were asked for) `on` edges 29: {'countdown': 4, 'no_pose': 11, 'pose FIST': 6, 'pose HORNS': 1, 'pose OPEN': 1, 'relax': 5, 'wait': 1}
+- 0.75: session_02_postures (no pinches were asked for) `on` edges 16: {'countdown': 2, 'no_pose': 11, 'relax': 3}
+- 0.45: session_02_retest (no pinches were asked for) `on` edges 44: {'countdown': 5, 'no_pose': 11, 'pose FIST': 20, 'pose HORNS': 3, 'pose OPEN': 2, 'relax': 3}
+- 0.75: session_02_retest (no pinches were asked for) `on` edges 25: {'countdown': 3, 'no_pose': 11, 'pose FIST': 5, 'pose HORNS': 1, 'pose OPEN': 1, 'relax': 4}
+
+## HAND_LOST_MS x HAND_MATCH_MAX_DIST on session_01's 5 crossings (defaults 150 ms, 0.15 W)
+
+- 150 ms, 0.15: ids during the crossings [5, 7, 8, 9, 10, 11]; leftmost id before 7, after each uncross [7, 9, 9, 9, 11]
+- 150 ms, 0.25: ids during the crossings [5, 7, 8, 9]; leftmost id before 7, after each uncross [7, 5, 5, 5, 9]
+- 200 ms, 0.15: ids during the crossings [5, 7, 8, 9, 10, 11]; leftmost id before 7, after each uncross [7, 9, 9, 9, 11]
+- 200 ms, 0.25: ids during the crossings [5, 7]; leftmost id before 7, after each uncross [7, 5, 5, 5, 7]
+- 250 ms, 0.15: ids during the crossings [5, 7, 8, 9, 10, 11]; leftmost id before 7, after each uncross [7, 9, 9, 9, 11]
+- 250 ms, 0.25: ids during the crossings [5, 7]; leftmost id before 7, after each uncross [7, 5, 5, 5, 7]
+- 300 ms, 0.15: ids during the crossings [5, 7, 8, 9, 10, 11]; leftmost id before 7, after each uncross [7, 9, 9, 9, 11]
+- 300 ms, 0.25: ids during the crossings [5, 7]; leftmost id before 7, after each uncross [7, 5, 5, 5, 7]

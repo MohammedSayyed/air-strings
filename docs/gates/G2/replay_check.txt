@@ -1,0 +1,4 @@
+session_01: 2 TD passes, 73 edges each; passes identical: True; same as the Python replay (73 edges): True
+session_02_postures: 2 TD passes, 237 edges each; passes identical: True; same as the Python replay (237 edges): True
+session_02_retest: 2 TD passes, 146 edges each; passes identical: True; same as the Python replay (146 edges): True
+PASS
