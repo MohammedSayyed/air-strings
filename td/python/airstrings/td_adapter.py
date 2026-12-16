@@ -1,4 +1,5 @@
-"""The only TD-facing module (brief §7). Thin: it parses the plugin's text and fills Table DATs; the logic is in the core.
+"""The only TD-facing module (brief §7). Thin: it parses the plugin's text and fills Table DATs and the overlay's
+Script CHOPs; the logic is in the core.
 
 Plugin mapping (MediaPipe TD plugin v0.6.1, read from /project1/input/camera_gate, a copy of MediaPipe's `hands` DAT,
 or `no_hands` while the camera is off). The text is a MediaPipe Tasks GestureRecognizerResult in JSON:
@@ -109,12 +110,27 @@ def overlay_rows(states, config) -> dict:
     return {"segments": segs, "discs": discs, "labels": labels}
 
 
-def overlay_to_tables(states, config, segments_dat, discs_dat) -> list:
-    """Fills the two instance tables; returns the labels for the label TOPs."""
+def overlay_columns(rows, cols) -> np.ndarray:
+    """Instance rows -> (len(cols), n) float32 with one contiguous row per channel (Script CHOP copyNumpyArray)."""
+    return np.ascontiguousarray(np.asarray(rows, dtype=np.float32).reshape(-1, len(cols)).T)
+
+
+def overlay_to_chops(states, config, segments_chop, discs_chop) -> list:
+    """Hands the instance columns to the two Script CHOPs and cooks them; returns the labels for the label TOPs.
+    CHOPs, not table DATs: formatting ~2000 cells a frame into a table cost 1.2 ms of the 1 ms budget (G2)."""
     rows = overlay_rows(states, config)
-    for dat, cols, key in ((segments_dat, SEG_COLUMNS, "segments"), (discs_dat, DISC_COLUMNS, "discs")):
-        dat.clear()
-        dat.appendRow(cols)
-        for row in rows[key]:
-            dat.appendRow(row)
+    for chop, cols, key in ((segments_chop, SEG_COLUMNS, "segments"), (discs_chop, DISC_COLUMNS, "discs")):
+        chop.store("columns", (cols, overlay_columns(rows[key], cols)))
+        chop.cook(force=True)
     return rows["labels"]
+
+
+def cook_instances(script_op):
+    """The overlay Script CHOPs' onCook: one channel per column, one sample per instance."""
+    cols, data = script_op.fetch("columns", ((), np.zeros((0, 0), np.float32)), search=False)
+    if data.shape[1] == 0:  # a CHOP keeps one sample even when asked for none: make it one instance at scale 0
+        data = np.zeros((len(cols), 1), np.float32)
+    script_op.clear()
+    script_op.numSamples = data.shape[1]
+    for name, values in zip(cols, data):
+        script_op.appendChan(name).copyNumpyArray(values)

@@ -73,3 +73,64 @@ def test_overlay_rows_pinch_and_pose_colours():
     segs = overlay_rows(_states("open"), DEFAULT)["segments"]
     assert len(segs) == len(BONES) + 3 * RING_SEGMENTS                         # palm ring while OPEN is held
     assert np.allclose(segs[-1][5:8], [0x4F / 255, 0xF6 / 255, 1.0])          # OPEN → GROWL colour
+
+
+def test_overlay_columns_one_contiguous_float32_row_per_channel():
+    from airstrings.td_adapter import SEG_COLUMNS, overlay_columns
+    rows = [[float(10 * r + c) for c in range(len(SEG_COLUMNS))] for r in range(3)]
+    cols = overlay_columns(rows, SEG_COLUMNS)
+    assert cols.shape == (len(SEG_COLUMNS), 3) and cols.dtype == np.float32
+    assert all(c.flags["C_CONTIGUOUS"] for c in cols)                         # Script CHOP copyNumpyArray needs it
+    assert cols[2].tolist() == [2.0, 12.0, 22.0]
+    assert overlay_columns([], SEG_COLUMNS).shape == (len(SEG_COLUMNS), 0)     # no hands: no instances
+
+
+class _FakeScriptChop:
+    """The parts of a TD Script CHOP that overlay_to_chops and cook_instances use."""
+
+    def __init__(self):
+        self.storage, self.cooks, self.chans, self.numSamples = {}, 0, {}, None
+
+    def store(self, key, value):
+        self.storage[key] = value
+
+    def fetch(self, key, default=None, search=True):
+        return self.storage.get(key, default)
+
+    def cook(self, force=False):
+        self.cooks += 1
+        from airstrings.td_adapter import cook_instances
+        cook_instances(self)
+
+    def clear(self):
+        self.chans = {}
+
+    def appendChan(self, name):
+        chop = self
+
+        class _Chan:
+            def copyNumpyArray(self, v):
+                assert len(v) == chop.numSamples
+                chop.chans[name] = list(v)
+        return _Chan()
+
+
+def test_overlay_to_chops_fills_both_instance_chops():
+    from airstrings.td_adapter import DISC_COLUMNS, SEG_COLUMNS, overlay_rows, overlay_to_chops
+    s = _states("relaxed")
+    seg, disc = _FakeScriptChop(), _FakeScriptChop()
+    labels = overlay_to_chops(s, DEFAULT, seg, disc)
+    rows = overlay_rows(s, DEFAULT)
+    assert labels == rows["labels"] and seg.cooks == disc.cooks == 1
+    assert list(seg.chans) == SEG_COLUMNS and list(disc.chans) == DISC_COLUMNS
+    assert seg.numSamples == len(rows["segments"]) and np.allclose(seg.chans["rz"], [r[2] for r in rows["segments"]])
+    overlay_to_chops([], DEFAULT, seg, disc)                                   # no hands: TD keeps one sample anyway,
+    assert seg.numSamples == disc.numSamples == 1                              # so it is one instance at scale 0
+    assert seg.chans["sx"] == seg.chans["sy"] == disc.chans["sx"] == disc.chans["sy"] == [0.0]
+
+
+def test_cook_instances_before_any_rows_is_empty():
+    from airstrings.td_adapter import cook_instances
+    chop = _FakeScriptChop()
+    cook_instances(chop)
+    assert chop.chans == {} and chop.numSamples == 1
